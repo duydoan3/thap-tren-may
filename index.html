@@ -112,13 +112,13 @@
   #start .link { margin-top: 0; color: #fff; text-shadow: 0 1px 4px rgba(20, 32, 58, .9), 0 0 2px rgba(20, 32, 58, .9); }
   #resume { width: 100%; padding: 13px 12px; line-height: 1.2; } #play { line-height: 1.2; padding-top: 12px; padding-bottom: 12px; } #play.btn2 { padding: 7px 12px; } #resume small, #play small { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; }
   #play.btn2 { width: 100%; background: var(--paper); } .saved #start .mouse, .saved #start .finger { display: none; } .saved #start h1 { margin-bottom: 18px; }
-  .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; width: 100%; }
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; width: 100%; }
   #duoSetup label { display: block; margin: 12px 0 5px; font-weight: 800; text-align: left; } #duoSetup input { width: 100%; padding: 13px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 700 18px/1 var(--font); text-align: center; user-select: text; -webkit-user-select: text; }
   #duoErr { min-height: 22px; margin-top: 8px; color: #b3261e; font-weight: 700; } #duoSetup .btn, #duoSetup .btn2 { display: block; width: 100%; margin-top: 10px; } #duoSetup .note { margin: 10px 0 14px; } #duoSetup [hidden] { display: none; } #duoSetup .join { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #duoSetup .join .btn2 { margin: 0; padding: 0 6px; } #duoCode { letter-spacing: 3px; } #duoCode::placeholder { letter-spacing: 0; font-size: 15px; }
   #netWait { text-align: center; } #netWait p { margin: 14px 0 0; font-weight: 700; } #netWay { font-size: 14px; color: #5d5846; } #netCode { display: block; font-size: 44px; line-height: 1.2; letter-spacing: 6px; user-select: text; -webkit-user-select: text; } #again:disabled { opacity: .6; } #netOnly a { color: inherit; font-weight: 800; }
   #hud.duo .heart, #hud.duo #hearts { display: none; } #result small[hidden] { display: none; }
-  #trip, #duo { font-size: 15px; width: 100%; background: rgba(16, 24, 48, .8); border-color: var(--crane); color: #fff; line-height: 1.25; padding: 8px 4px; }
-  #trip small, #duo small { display: block; font-size: 13px; font-weight: 600; color: #e6ecfa; }
+  #trip, #timber, #duo { font-size: 15px; width: 100%; background: rgba(16, 24, 48, .8); border-color: var(--crane); color: #fff; line-height: 1.25; padding: 8px 4px; }
+  #trip small, #timber small, #duo small { display: block; font-size: 13px; font-weight: 600; color: #e6ecfa; }
   .tabs[hidden] { display: none; } .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
   .tabs button { min-height: 44px; border: 2px solid var(--ink); border-radius: 12px; background: none; color: var(--ink); font: 800 15px/1.1 var(--font); cursor: pointer; }
   .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; }
@@ -141,6 +141,7 @@
   #aim { position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 58px; height: 58px; padding: 0; display: flex; align-items: center; justify-content: center; border: 2px solid var(--crane); border-radius: 50%; color: #fff; font: 800 14px/1 var(--font); cursor: pointer; pointer-events: auto; touch-action: manipulation; }
   #aim[hidden] { display: none; } #aim { flex-direction: column; gap: 1px; } #aim i { font: 800 12px/1 var(--font); } #aim.on i { color: var(--ink); } #aim svg { width: 25px; height: 25px; fill: var(--crane); stroke: var(--crane); stroke-width: 2; stroke-linejoin: round; } #aim b { position: absolute; right: -4px; top: -5px; min-width: 22px; padding: 4px 5px; border-radius: 11px; background: var(--crane); color: var(--ink); text-align: center; } #aim.on { background: var(--crane); } #aim.on svg { fill: var(--ink); stroke: var(--ink); }
   #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(320px, 90vw); padding: 10px 18px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; line-height: 1.35; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity .9s; z-index: 5; overflow-wrap: anywhere; }
+  body.timber #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
   #toast.show { opacity: 1; transition-duration: .25s; }
   #toast b { color: var(--crane); }
   .btn2 { min-height: 48px; padding: 0 22px; border: 2px solid var(--ink); border-radius: 14px; background: none; color: var(--ink); font: 800 16px/1.2 var(--font); cursor: pointer; }
@@ -259,6 +260,7 @@
     <button id="play" class="btn" type="submit">Chơi ngay</button>
     <div class="modes">
       <button id="trip" class="btn2" type="button">Du hành ngắn<small>30 tầng</small></button>
+      <button id="timber" class="btn2" type="button">Xếp Gỗ<small>Cân bằng</small></button>
       <button id="duo" class="btn2" type="button">Đấu hai người<small>1 hoặc 2 máy</small></button>
     </div>
   </form>
@@ -399,7 +401,7 @@ const eraOf = floor => Math.max(0, Math.min(ERAS.length - 1, Math.floor(floor / 
 /* Du hành ngắn: TRIP_ERAS thời đại liên tiếp, bắt đầu ở giữa dòng thời gian. Số tầng vẫn đếm từ 0 nên độ khó như đầu hành trình,
    chỉ hình ảnh là dời đi eraBase thời đại. eraAt dùng cho ván đang chơi, eraOf dùng cho kỷ lục và bảng xếp hạng. */
 const TRIP_ERAS = 3, TRIP_LEN = TRIP_ERAS * ERA_SIZE;
-let trip = false, eraBase = 0, won = false, duo = false;      // duo: hai người một máy, đi tiếp mọi thời đại kể từ eraBase
+let trip = false, eraBase = 0, won = false, duo = false, timber = false;      // duo: hai người một máy, đi tiếp mọi thời đại kể từ eraBase
 const eraAt = floor => duo ? Math.min(ERAS.length - 1, eraBase + Math.max(0, Math.floor(floor / ERA_SIZE))) : trip ? Math.min(eraBase + TRIP_ERAS - 1, eraBase + Math.max(0, Math.floor(floor / ERA_SIZE))) : eraOf(floor);
 const eraStart = era => ERAS[era][0] - eraBase * ERA_SIZE;            // tầng của ván này mà thời đại bắt đầu
 const kindOf = era => ERAS[era][2];
@@ -528,7 +530,7 @@ function prize() {
   if (state !== 'play') { meta.gift = Math.min(3, meta.gift + 1); return 'một lần dễ Perfect, để dành cho ván sau'; }
   const kind = meta.prize++ % 3, t = tower[floors - 1];
   if (kind === 0) { wide++; return 'tầng kế dễ Perfect hơn'; }
-  if (kind === 1 && t && !block && topW() < WIDE_MAX - 4) { widen(t, Math.min(WIDE_MAX, t.wd + QUEST_WIDEN)); return 'nóc nhà rộng thêm'; }
+  if (kind === 1 && !timber && t && !block && topW() < WIDE_MAX - 4) { widen(t, Math.min(WIDE_MAX, t.wd + QUEST_WIDEN)); return 'nóc nhà rộng thêm'; }
   score += QUEST_POINTS; return `${QUEST_POINTS} điểm`;
 }
 function tallyFloor(perfect) {
@@ -740,6 +742,10 @@ const sfx = (() => {
     chop: play(() => { hiss('bandpass', 2400, 700, 1.4, .4, .002, .12); tone('square', 260, 90, .1, .08); }),
     slice: play(() => { hiss('highpass', 5200, 1800, .8, .34, .003, .14); tone('sine', 2600, 900, .1, .1); }),
     coin: play(() => [988, 1319, 1760].forEach((f, i) => tone('triangle', f, f, .17, .35, .1 + i * .07))),
+    knock: play((low = 1, gain = 1) => { tone('sine', 230 / low, 120 / low, .5 * gain, .16); tone('triangle', 520 / low, 330 / low, .16 * gain, .07); hiss('bandpass', 1100 / low, 500 / low, 1.6, .3 * gain, .002, .07); }),      // gỗ chạm gỗ: đục, ấm
+    clack: play(() => { for (const [d, k] of [[0, 1.15], [.09, 1], [.2, .8]]) { tone('sine', 250 / k, 150 / k, .42, .14, d); tone('triangle', 640 / k, 420 / k, .14, .06, d); hiss('bandpass', 1300, 700, 1.8, .22, .002, .05, d); } }),      // ba tiếng gõ chắc nịch
+    groan: play((k = .5) => { for (let i = 0; i < 5; i++) { const f = 105 + Math.random() * 45 + i * 9; tone('sawtooth', f, f * 1.25, .035 + k * .035, .09, i * .075 + Math.random() * .03); } hiss('bandpass', 420, 760, 11, .16 + k * .16, .08, .42); }),      // cọt kẹt
+    tumble: play((n = 10) => { for (let i = 0; i < n; i++) { const d = i * .085 + Math.random() * .07, k = .8 + Math.random() * .9, v = 1 - i / n * .55; tone('sine', 230 / k, 95 / k, .4 * v, .17, d); hiss('bandpass', 1000 / k, 400 / k, 1.4, .3 * v, .002, .08, d); } hiss('lowpass', 420, 90, .8, .45, .02, 1.1); }),      // cả cụm gỗ đổ
     creak: play(() => { tone('sawtooth', 95, 170, .07, .4); hiss('bandpass', 500, 900, 9, .3, .1, .4); }),
     over: play(() => [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f, .24, .42, i * .17)))
   };
@@ -778,7 +784,8 @@ let hard = 0;                        // độ khó thời đại cuối đang á
 
 /* Tháp lắc: độ dịch ngang theo độ cao h (tính bằng tầng).
    Vẽ và va chạm CÙNG dùng hàm này nên hình và hitbox luôn trùng nhau. */
-const sway = h => (swayAmp + boat) * Math.sin(swayPhase) * Math.pow(Math.max(0, h) / Math.max(nEff, 4), 1.5);
+let lean = 0;                        // Xếp Gỗ: độ nghiêng của nóc tháp vì lệch trọng tâm
+const sway = h => ((swayAmp + boat) * Math.sin(swayPhase) + lean) * Math.pow(Math.max(0, h) / Math.max(nEff, 4), 1.5);
 const topW = () => floors ? tower[floors - 1].deck || tower[floors - 1].wd : BW;
 let lastSpecial = 0;
 const topX = () => (floors ? tower[floors - 1].x : 0) + sway(floors);
@@ -796,6 +803,7 @@ function hook() {
 }
 
 function spawn() {
+  if (timber) { spawnLog(); return; }
   startTrial();
   const p = hook();
   block = { mode: 'hang', x: p.x, y: p.y, vx: 0, vy: 0, rot: p.tilt, av: 0, seed: seed++, fl: floors + (eraBase ? 4 : 0), era: kindOf(eraAt(floors)), age: 0, wd: topW(), a: -Math.min(topW(), BW) / 2, b: Math.min(topW(), BW) / 2, special: trial || duo ? '' : pickSpecial() };
@@ -803,7 +811,7 @@ function spawn() {
 
 function reset() {
   resumed = won = atTop = false; cine = null; lift = goldHour = slowMo = 0; thrillAt = -9; trial = null; trialAt = -1; shiftX = boat = 0; if (duo) newRound(); streak = { n: 0, f: 0 }; aims = AIMS; aimOn = false; dayK = 0; marks = []; glints = []; shocks = []; run = { shots: 0, windy: 0, trials: 0, clean: true }; lastSpecial = 0; slashes = []; banner = null;
-  tower = []; lost = []; parts = []; floats = []; rings = [];
+  tower = []; lost = []; parts = []; floats = []; rings = []; resetLogs();
   floors = score = combo = seed = 0; lives = LIVES;
   wobble = swayAmp = nEff = wind = windT = shake = flash = 0; spawnIn = 0;
   cam.x = 0; cam.y = 0; craneX = 0; cutT = 9; eraT = 1; scene = eraBase; guest = shot = null; guestIn = 6; relief = reliefNow = hard = 0; wideNow = BW; slowT = wide = recoil = 0; aim = 2.5; stage = 0; layout(); phase = 0;
@@ -816,7 +824,7 @@ function reset() {
 let resumed = false;
 const r2 = v => Math.round(v * 100) / 100;
 function saveRun() {
-  if (trip || duo || !floors || lives <= 0) return;
+  if (trip || duo || timber || !floors || lives <= 0) return;
   store.set('run', JSON.stringify({
     v: 1, era: ERA_SIZE, score, lives, combo, seed, last: lastSpecial, relief: r2(relief), wide, wobble: r2(wobble), windT: r2(windT), run, aim: aims, ta: trialAt,
     t: tower.map(t => [r2(t.x), r2(t.wd), r2(t.a), r2(t.b), t.seed, r2(t.deck || 0), (t.balc ? 1 : 0) + (t.special === 'gold' ? 2 : 0)])
@@ -849,9 +857,9 @@ function showResume() {
   if (d) { $('resumeText').textContent = `Chơi tiếp (tầng ${d.t.length})`; $('resumeInfo').textContent = `${d.score.toLocaleString('vi-VN')} điểm, còn ${d.lives} mạng`; }
 }
 
-/* Chế độ chơi: '' hành trình đầy đủ, 'trip' du hành ngắn, 'duo' đấu hai người */
+/* Chế độ chơi: '' hành trình đầy đủ, 'trip' du hành ngắn, 'duo' đấu hai người, 'timber' xếp gỗ */
 function setMode(mode) {
-  trip = mode === 'trip'; duo = mode === 'duo'; eraBase = 0;
+  trip = mode === 'trip'; duo = mode === 'duo'; timber = mode === 'timber'; eraBase = 0; document.body.classList.toggle('timber', timber);
   if (!duo && net) leaveRoom();
   if (duo) { eraBase = Math.floor(Math.random() * 14); return; }
   if (!trip) return;
@@ -869,7 +877,7 @@ function join(mode = '') {                                 // nhập tên xong m
   if (state === 'start') {
     const saved = mode === 'resume' && readRun();
     if (saved) restoreRun(saved);
-    else if (mode === 'trip' || trip || duo) { setMode(mode === 'resume' ? '' : mode); reset(); }
+    else if (mode === 'trip' || mode === 'timber' || trip || duo || timber) { setMode(mode === 'resume' ? '' : mode); reset(); }
   }
   begin();
 }
@@ -884,7 +892,8 @@ function begin() {
   hud();
   banner = { name: resumed ? `Chơi tiếp, tầng ${floors}` : ERAS[eraBase][1], sub: MEMORIES[eraAt(floors)], note: TRAITS[eraGroup(eraAt(floors))], t: 0 };
   if (duo) { banner.sub = `${turnName()} thả trước. Ai làm đổ thì thua!`; banner.note = `Mỗi lượt có ${net ? NET_TIME : DUO_TIME} giây`; }
-  if (meta.gift && !resumed && !duo) { wide += meta.gift; toast('Quà nhiệm vụ:', `${meta.gift} tầng đầu dễ Perfect hơn`); meta.gift = 0; saveMeta(); }
+  if (timber) banner = { name: 'Xếp Gỗ', sub: 'Không cắt phần thừa, hãy giữ tháp thăng bằng', note: 'Tháp nghiêng bên nào, thả bù bên kia', t: 0 };
+  if (meta.gift && !resumed && !duo && !timber) { wide += meta.gift; toast('Quà nhiệm vụ:', `${meta.gift} tầng đầu dễ Perfect hơn`); meta.gift = 0; saveMeta(); }
 }
 
 /* Tạm dừng: đứng yên toàn bộ ván chơi. Chơi tiếp xong phải chờ một nhịp mới thả được, để không dừng lại canh cho chuẩn rồi thả ngay */
@@ -893,7 +902,7 @@ function pause() {
   if (state !== 'play' || paused) return;
   paused = true;
   $('pauseInfo').textContent = `${trip ? `Tầng ${floors}/${TRIP_LEN}` : `Tầng ${floors}`}, ${nfmt(score)} điểm, còn ${lives} mạng`; if (duo) $('pauseInfo').textContent = `Tầng ${floors}, tới lượt ${turnName()}${net ? net.live ? `. Đường nhanh, ${net.ms} ms` : '. Đường dự phòng' : ''}`;
-  $('pauseNote').textContent = trip || duo ? 'Về màn đầu sẽ mất ván này.' : !floors ? '' : resumed ? 'Về màn đầu thì ván được giữ lại để chơi tiếp.' : 'Về màn đầu thì ván được giữ lại để chơi tiếp, nhưng không còn được lên bảng xếp hạng.';
+  $('pauseNote').textContent = trip || duo || timber ? 'Về màn đầu sẽ mất ván này.' : !floors ? '' : resumed ? 'Về màn đầu thì ván được giữ lại để chơi tiếp.' : 'Về màn đầu thì ván được giữ lại để chơi tiếp, nhưng không còn được lên bảng xếp hạng.';
   $('pause').hidden = false; $('goOn').focus({ preventScroll: true });
 }
 function unpause() {
@@ -917,6 +926,7 @@ function drop() {
    ===================================================================== */
 const breakCombo = () => { if (combo) streak = { n: combo, f: floors }; combo = 0; };
 function land(x) {
+  if (timber) { landLog(x); return; }
   if (duo) x = netLand(x);
   aimOn = false;                               // thả rọi chỉ dùng cho đúng lượt vừa rồi
   const sy = topY(), tx = topX(), first = floors === 0;
@@ -1013,11 +1023,11 @@ function loseLife(x, y) {
   let rebuilt = false;
   if (lives > 0) {                                       // còn mạng thì nới tay: tháp bớt lắc, nóc quá hẹp được đắp rộng thêm
     relief = 1; wobble *= .5;
-    const t = tower[floors - 1]; if (t && !t.deck && t.wd < REBUILD_TO) { widen(t, Math.min(REBUILD_TO, t.wd + REBUILD)); rebuilt = true; }
+    const t = tower[floors - 1]; if (t && !timber && !t.deck && t.wd < REBUILD_TO) { widen(t, Math.min(REBUILD_TO, t.wd + REBUILD)); rebuilt = true; }
   }
   buzz([40, 40, 70]); sfx.crash(); debris(x, y, 14);
   floats.push({ x: clamp(x, cam.x - VW / 2 + 150, cam.x + VW / 2 - 150), y: y - 40, t: 0, text: 'Trượt!', bad: true, sub: lives > 0 ? (rebuilt ? 'Cẩu chậm lại, nóc rộng hơn' : 'Cẩu chậm lại') : '' });
-  if (lives <= 0) { state = 'ending'; endIn = 1.1; if (!trip && !duo) dropRun(); } else saveRun();
+  if (lives <= 0) { state = 'ending'; endIn = 1.1; if (!trip && !duo && !timber) dropRun(); } else saveRun();
   hud();
 }
 
@@ -1098,7 +1108,7 @@ function step(dt) {
   const goal = Math.min(STAGES, Math.floor(floors / STAGE));
   if (goal !== stage) { stage += (goal - stage) * ease(1.6, dt); if (Math.abs(goal - stage) < .002) stage = goal; layout(); }
   hard += (last8() - hard) * ease(1.2, dt);
-  wideNow += (topW() - wideNow) * ease(3, dt);
+  wideNow += ((timber ? block ? block.wd : wideNow : topW()) - wideNow) * ease(3, dt);
   reliefNow += (relief - reliefNow) * ease(1.8, dt);
   omega += (Math.min(BEAT + stage * BEAT_UP + Math.max(0, floors - 40) * BEAT_LATE, BEAT_MAX) * (1 + hard * LAST_BEAT) * Math.max(.55, (slowT > 0 ? SLOW_RATE : 1) * (1 - EASE_SPEED * reliefNow)) - omega) * ease(2, dt);
   stepTrial(dt); phase += omega * swingRate() * dt;
@@ -1120,6 +1130,7 @@ function step(dt) {
   else if (state === 'play' && (spawnIn -= dt) <= 0) spawn();
   if (state === 'ending' && (endIn -= dt) <= 0) gameOver();
 
+  if (timber) stepLogs(dt);
   lost = lost.filter(b => stepLost(b, dt));
   stepGuest(dt); stepClouds(dt); stepGusts(dt);
 
@@ -1322,7 +1333,7 @@ function takeName(old, n) {                                // tên đã có ngư
   const e = ranking.find(q => keyOf(q.n) === keyOf(old)); if (e) { ranking.splice(ranking.indexOf(e), 1); addScore(n, e.s, e.f, false); }
   if (keyOf(player || cleanName($('name').value)) === keyOf(old)) { if (player) player = n; $('name').value = n; store.set('name', n); toast('Tên đã có người dùng.', `Bạn là "${n}" trên bảng xếp hạng.`); }
 }
-function refreshBoards() { if (state === 'over' && !trip && !duo) showRank(); if (!$('board').hidden) FILL.board(); }
+function refreshBoards() { if (state === 'over' && !trip && !duo && !timber) showRank(); if (!$('board').hidden) FILL.board(); }
 /* Danh sách để hiển thị: [tên, điểm, tầng, hạng thật, có phải mình]. Không có mạng thì dùng bảng trên máy. */
 function view() {
   const who = player || cleanName($('name').value), me = keyOf(who), local = ranking, b = remote && remote.td;
@@ -1355,7 +1366,7 @@ function showSend(mine, fresh) {
 }
 const myBest = () => ranking.find(e => keyOf(e.n) === keyOf(player));
 function lineUp() {
-  const list = trip || duo ? [] : view(); if (!trip && !duo && ONLINE && duel && !list.some(e => keyOf(e.n) === keyOf(duel.n))) list.push({ ...duel });
+  const list = trip || duo || timber ? [] : view(); if (!trip && !duo && !timber && ONLINE && duel && !list.some(e => keyOf(e.n) === keyOf(duel.n))) list.push({ ...duel });
   rivals = list.filter(e => keyOf(e.n) !== keyOf(player)).map(e => ({ ...e, passed: resumed && score > e.s })).sort((a, b) => a.s - b.s);
 }
 /* Đang chơi: báo người kế tiếp cần đuổi, và ăn mừng khi vượt mặt */
@@ -1443,7 +1454,7 @@ function showOver(title, record, bestText) {
   $('oScore').textContent = nfmt(score); $('oFloors').textContent = floors; $('oEra').textContent = ERAS[eraAt(Math.max(0, floors - 1))][1];
   $('quip').textContent = atTop || won ? '' : quip(!!record);
   $('oBest').textContent = record ? '' : bestText; $('record').textContent = record || ''; $('record').hidden = !record;
-  $('again').disabled = false; $('again').textContent = duo ? 'Đấu lại' : trip && won ? 'Đi chuyến khác' : 'Chơi lại'; $('dare').hidden = trip || duo; $('shot').hidden = duo; $('rename').textContent = trip || duo ? 'Về màn đầu' : 'Đổi tên';
+  $('again').disabled = false; $('again').textContent = duo ? 'Đấu lại' : trip && won ? 'Đi chuyến khác' : 'Chơi lại'; $('dare').hidden = trip || duo || timber; $('shot').hidden = duo || timber; $('rename').textContent = trip || duo || timber ? 'Về màn đầu' : 'Đổi tên';
   $('oUnit').textContent = 'điểm'; $('oLine').hidden = true; $('oFl').hidden = duo;
   $('climb').hidden = !atTop; $('again').className = atTop ? 'btn2' : 'btn'; const tt = titleOf(meta.title); $('myTitle').textContent = tt; $('myTitle').hidden = !tt || duo;
   $('era').hidden = true; $('overTitle').textContent = title;
@@ -1454,6 +1465,7 @@ function gameOver(win = false) {                           // win: vừa thắp 
   state = 'over'; overAt = time; atTop = win;
   if (duo) { duoOver(); return; }
   if (trip) { tripOver(); return; }
+  if (timber) { logsOver(); return; }
   const f = Math.max(1, floors), top = best;
   const record = score > top.score || floors > top.floors, hs = Math.max(top.score, score), hf = Math.max(top.floors, floors);
   best.score = hs; best.floors = hf; store.set('score', hs); store.set('floors', hf); if (record) store.set('viaSave', resumed ? '1' : '');
@@ -1473,7 +1485,7 @@ function hud() {
   $('era').hidden = state === 'start' || state === 'over' || state === 'summit';
   $('eraName').textContent = ERAS[era][1];
   $('eraNext').textContent = next ? `Đổi sau ${eraStart(era + 1) - floors} tầng` : won ? 'Đã về đích' : trip ? `Về đích sau ${TRIP_LEN - floors} tầng` : floors < SUMMIT ? `Tới đỉnh: còn ${SUMMIT - floors} tầng` : 'Vô tận';
-  if (duo) $('eraChase').textContent = net ? netLine() : `Lượt: ${turnName()}`; else chase();
+  if (duo) $('eraChase').textContent = net ? netLine() : `Lượt: ${turnName()}`; else if (timber) $('eraChase').textContent = logBest.f ? `Kỷ lục gỗ: tầng ${logBest.f}` : ''; else chase();
   $('hearts').setAttribute('aria-label', `Còn ${lives} mạng`);
 }
 
@@ -1489,7 +1501,7 @@ function dust(x, y, n) {
   for (let i = 0; i < n; i++) add({ x, y: y - 3, vx: rand(-90, 90), vy: rand(-50, -5), drag: 3, life: rand(.35, .75), size: rand(5, 12), kind: 'dust', col: '#efe6d6' });
 }
 function debris(x, y, n) {
-  for (let i = 0; i < n; i++) add({ x: x + rand(-35, 35), y: y + rand(-15, 15), vx: rand(-230, 230), vy: rand(-380, -40), g: 1300, life: rand(.7, 1.3), size: rand(4, 11), kind: 'chip', col: ['#d9674e', '#f3e3c3', '#6b7590', '#b9483a'][i % 4], vr: rand(-12, 12) });
+  for (let i = 0; i < n; i++) add({ x: x + rand(-35, 35), y: y + rand(-15, 15), vx: rand(-230, 230), vy: rand(-380, -40), g: 1300, life: rand(.7, 1.3), size: rand(4, 11), kind: 'chip', col: (timber ? LOG_ERA[kindOf(eraAt(floors))].c : ['#d9674e', '#f3e3c3', '#6b7590', '#b9483a'])[i % 4], vr: rand(-12, 12) });
 }
 
 /* =====================================================================
@@ -2712,13 +2724,13 @@ function render(skipBack) {
   const k = calm ? 0 : shake * shake * 9;
   g.translate(VW / 2 - cam.x + Math.sin(time * 71) * k, groundSY + cam.y + Math.cos(time * 83) * k);
   drawGround(night); drawMast(night); drawFlags(); drawTower(night); drawFeel(); drawMarks(); drawCrown(); drawJoy();
-  drawWideZone(); drawAim(); if (!ghosted()) drawCrane(night); drawGun(night);
+  drawAxis(); drawWideZone(); drawAim(); if (!ghosted()) drawCrane(night); drawGun(night);
   for (const b of lost) drawLoose(b, night);
   if (block && !ghosted()) drawLoose(block, night);
   drawTrial(); drawTurn();
   if (block && block.mode === 'hang' && goldHour > 0) drawHour(block);
   drawGuest(); drawSlashes(); drawFx();
-  g.setTransform(scale, 0, 0, scale, 0, 0); drawVeil(); drawBanner();
+  g.setTransform(scale, 0, 0, scale, 0, 0); drawVeil(); drawGauge(); drawBanner();
 }
 
 /* ---------- Phong cảnh 12 thời đại bổ sung ---------- */
@@ -3148,7 +3160,193 @@ function drawLively(b) {
   if (b.era === 2 || b.era === 15) { g.globalAlpha = .16 + .14 * Math.sin(time * 3 + b.seed); g.globalCompositeOperation = 'lighter'; g.drawImage(GLOW, -60, -75, 120, 60); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   if (b.era === 20 || b.era === 17) { const q = mod(time * .12 + b.seed * .3, 1); g.globalAlpha = Math.sin(q * Math.PI) * .9; if (b.era === 20) spark(-50 + q * 100, -50 + Math.sin(q * 9) * 5, 3.4); else { dot('#ffffff', -50 + q * 100, -40, 4); dot('#ffffff', -45 + q * 100, -42, 5); } g.globalAlpha = 1; }
 }
+/* =====================================================================
+   XẾP GỖ (THÁP CÂN BẰNG): không cắt phần thừa, giữ trọng tâm quanh trục
+   ===================================================================== */
+const LOGS = {                                             // bề rộng, độ nặng, tên, tần suất
+  long: { w: 196, d: 1, n: 'Thanh dài', p: .3 }, mid: { w: 144, d: 1, n: 'Thanh vừa', p: .34 },
+  cube: { w: 92, d: 1.1, n: 'Khối vuông', p: .2 }, heavy: { w: 108, d: 2.8, n: 'Khối nặng', p: .16 }
+};
+const LOG_TOUCH = .3;                                      // phần tiếp xúc tối thiểu so với khối hẹp hơn
+const LOG_FADE = .8;                                       // tầng càng thấp càng ít ảnh hưởng, nên luôn gỡ lại được
+const LOG_LIMIT = [44, 17];                                // độ lệch trọng tâm gây sập: lúc đầu, và từ tầng 45
+const LOG_WARN = .62, LOG_LEAN = 30, LOG_DROP = 7;         // ngưỡng báo nguy, nóc nghiêng tối đa, số tầng đổ tối đa
+let tilt = 0, tiltNow = 0, teeter = 0, groanIn = 0, logTop = 0, logLast = [];
+const logBest = (() => { try { const d = JSON.parse(store.get('timber') || '{}') || {}; return { s: count(d.s), f: count(d.f) }; } catch { return { s: 0, f: 0 }; } })();
+const logMass = t => t.wd / 100 * LOGS[t.log].d;
+const logLimit = () => lerp(LOG_LIMIT[0], LOG_LIMIT[1], ramp(floors, 5, 45)) * (1 + .25 * relief);     // trọng tâm lệch quá mức này thì sập; càng cao càng khắt khe
+function resetLogs() { tilt = tiltNow = lean = teeter = groanIn = logTop = 0; logLast = []; }
+/* Trọng tâm so với trục (tâm khối đầu tiên): trung bình theo khối lượng, tầng gần nóc nặng ký hơn. -1..1 là còn đứng, âm là nghiêng trái */
+function balance(n = floors) {
+  if (!n) return 0; let m = 0, q = 0, k = 1;
+  for (let i = n - 1; i >= 0 && k > .02; i--, k *= LOG_FADE) { const v = logMass(tower[i]) * k; m += v; q += v * (tower[i].x - tower[0].x); }
+  return q / m / logLimit();
+}
+function spawnLog() {
+  const p = hook(), slim = logLast.length && LOGS[logLast[logLast.length - 1]].w < 120; let id = 'mid';
+  if (floors) {                                            // khối hẹp không ra liền nhau; đang nghiêng thì dễ gặp khối đối trọng hơn
+    const list = Object.keys(LOGS).filter(k => !(slim && LOGS[k].w < 120)).map(k => [k, LOGS[k].p * (k === 'heavy' && Math.abs(tilt) > .35 ? 2.2 : 1)]);
+    let r = Math.random() * list.reduce((a, q) => a + q[1], 0); for (const [k, v] of list) { id = k; if ((r -= v) <= 0) break; }
+  }
+  logLast = [...logLast.slice(-3), id];
+  block = { mode: 'hang', log: id, x: p.x, y: p.y, vx: 0, vy: 0, rot: p.tilt, av: 0, seed: seed++, fl: floors, era: kindOf(eraAt(floors)), age: 0, wd: LOGS[id].w, a: -BW / 2, b: BW / 2, special: '' };
+}
+function landLog(x) {
+  aimOn = false;
+  const sy = topY(), tx = topX(), first = !floors, under = tower[floors - 1], w = block.wd, off = first ? 0 : x - tx, d = Math.abs(off), dir = Math.sign(off) || 1, lw = first ? 999 : under.wd, low = block.log === 'heavy' ? 1.5 : block.log === 'cube' ? .85 : 1;
+  const hold = Math.min(w, lw / 2 + w / 2 - d);            // bề rộng phần chạm nhau
+  if (!first && hold <= 0) { block.dir = dir; block.vx += dir * 50; block.av = dir * 1.6; lost.push(block); block = null; loseLife(x, sy); return; }
+  if (!first && (d > lw / 2 - 3 || hold < Math.min(w, lw) * LOG_TOUCH)) {      // trọng tâm khối nằm ngoài mép đỡ, hoặc chạm quá ít: lật
+    Object.assign(block, { mode: 'topple', dir, arm: Math.max(3, d - lw / 2), ang: 0, w: .7, slide: 0, sv: 0, rot: 0, x, y: sy - BH / 2 });
+    breakCombo(); hud(); sfx.groan(.6); dust(tx + dir * lw / 2, sy, 6); return;
+  }
+  const lim = wide > 0 ? WIDE : PERFECT + 1, axis = first ? x : tower[0].x, at = first ? x : under.x + off;
+  const onTop = !first && d <= lim, onAxis = !first && Math.abs(at - axis) <= lim, perfect = onTop || onAxis, was = Math.abs(tilt);      // đúng tâm khối dưới, hoặc đúng trục tháp
+  const nx = onAxis ? axis : onTop ? under.x : at;
+  const nf = { log: block.log, x: nx, seed: block.seed, fl: block.fl, era: block.era, land: 0, snap: at - nx, joy: JOY, hype: 1, wd: w, a: block.a, b: block.b, grow: 1, special: '', edge: 1, deckT: 0 };
+  tower.push(nf); block = null; floors++; spawnIn = .3; floats = []; if (!first && wide > 0) wide--;
+  relief = Math.max(0, relief - 1 / EASE_FLOORS); tilt = balance(); wobble = Math.min(16, Math.abs(tilt) * 15);
+  const cx = nx + sway(floors), cy = sy - BH / 2, saved = was > .3 && Math.abs(tilt) < Math.max(.14, was * .4), fell = Math.abs(tilt) >= 1;
+  sfx.knock(low); shake = Math.max(shake, nf.log === 'heavy' ? .4 : .15); buzz(nf.log === 'heavy' ? 22 : 10); dust(cx - w / 2, sy, 5); dust(cx + w / 2, sy, 5);
+  if (perfect) {
+    combo++; const pts = 25 * combo; score += pts; flash = 1; sfx.bell(combo); rings.push({ x: cx, y: sy, t: 0, w });
+    if (combo % AIM_EVERY === 0 && aims < AIMS_MAX) aims++;
+    floats.push({ x: cx, y: cy - 58, t: 0, big: true, text: combo > 1 ? `ĐÚNG TÂM ×${combo}` : 'ĐÚNG TÂM', sub: `+${nfmt(pts)}` }); sparkle(cx, sy, 18 + Math.min(combo, 8) * 3, w / 2);
+    progress('perfect', 1, 0); progress('combo', 0, combo);
+  } else { if (!saved) breakCombo(); score += 10; floats.push({ x: cx, y: cy - 50, t: 0, text: '+10' }); }
+  if (saved && !fell) {                                    // vừa kéo được trọng tâm về gần giữa
+    const pts = 40 + Math.round(was * 60); score += pts; sfx.clack(); buzz([15, 30, 15]);
+    floats.push({ x: cx, y: cy - (perfect ? 128 : 92), t: -.15, big: true, text: 'Cân Bằng!', sub: `+${pts}` });
+  }
+  if (floors > logTop) {                                   // tầng cao mới: các phần thưởng không lặp lại sau khi sập
+    logTop = floors; progress('floor', 1, floors);
+    if (floors % HEART_EVERY === 0 && lives < LIVES) { lives++; toast('Tặng 1 tim', `vì đã lên tầng ${floors}`); }
+    const era = eraAt(floors);
+    if (era !== eraAt(floors - 1) && !fell) { celebrate(ERAS[era][1]); banner.sub = MEMORIES[era]; banner.note = floors <= STAGE * STAGES ? 'Cáp dài hơn, tháp cũng khó giữ hơn!' : ''; eraT = 0; sfx.era(); }
+  }
+  passMarks(); saveMeta(); hud();
+  if (fell) { teeter = .7; spawnIn = 9; breakCombo(); sfx.groan(1); }      // chao một nhịp rồi mới đổ
+}
+/* Sập: cả cụm phía trên đổ nhào về bên nghiêng, phần còn đứng vững thì giữ lại */
+function collapse() {
+  const dir = Math.sign(tilt) || 1; let n = 0;
+  while (floors - n > 1 && (n < 3 || lives <= 1 || Math.abs(balance(floors - n)) > .4) && n < (lives <= 1 ? 14 : LOG_DROP)) n++;
+  const from = floors - n;
+  for (let i = from; i < floors; i++) { const t = tower[i], k = i - from + 1; lost.push({ mode: 'fall', log: t.log, seed: t.seed, fl: t.fl, era: t.era, wd: t.wd, a: t.a, b: t.b, dir, x: t.x + sway(i + .5) + dir * k * 5, y: -(i + .5) * BH - 1, vx: dir * (70 + k * 48), vy: -40 - k * 14, rot: dir * .04 * k, av: dir * (.7 + k * .22) }); }
+  const x = topX(), y = topY(); tower.length = from; floors = from;
+  if (from > 1 && Math.abs(balance()) > .55) { const pull = .5 / Math.abs(balance()); for (const t of tower) t.x = tower[0].x + (t.x - tower[0].x) * pull; }      // phần còn lại được chỉnh cho đứng được
+  sfx.tumble(6 + n); loseLife(x, y); floats = [{ x: cam.x, y: topY() - 150, t: -.3, big: true, text: 'Sập rồi!', sub: lives > 0 ? `Mất ${n} tầng, còn ${lives} mạng` : '' }];
+  tilt = balance(); wobble = Math.abs(tilt) * 12; spawnIn = 1.1; hud();
+}
+function stepLogs(dt) {
+  if (teeter > 0 && (teeter -= dt) <= 0) { teeter = 0; collapse(); }
+  const goal = teeter > 0 ? Math.sign(tilt) * 2.1 : clamp(tilt, -1.1, 1.1);
+  tiltNow += (goal - tiltNow) * ease(teeter > 0 ? 3.5 : 4, dt); lean = tiltNow * LOG_LEAN;
+  const k = Math.abs(tilt); if (state === 'play' && k > LOG_WARN && !teeter && (groanIn -= dt) <= 0) { groanIn = lerp(2.4, 1.1, clamp((k - LOG_WARN) / .38, 0, 1)); sfx.groan(k); }
+}
+function logsOver() {
+  const f = Math.max(floors, logTop), record = score > logBest.s || f > logBest.f; logBest.s = Math.max(logBest.s, score); logBest.f = Math.max(logBest.f, f); store.set('timber', JSON.stringify(logBest));
+  progress('game', 1, 0); saveMeta(); $('rank').hidden = true; $('mini').textContent = ''; showSend(null, false); floors = f;
+  showOver(`${player} hết mạng rồi!`, record && 'Kỷ lục Xếp Gỗ mới', `Kỷ lục Xếp Gỗ: ${nfmt(logBest.s)} điểm, tầng ${logBest.f}`); floors = tower.length; sfx.over();
+}
+/* --- Hình khối gỗ, mỗi thời đại một kiểu, dựng sẵn thành ảnh ---
+   c: [thân, vân sẫm, mép sáng, nét đậm]; m: màu đai và đinh; g: cách ghép thân gỗ; w: kiểu quả cân của khối nặng
+   edge(h): dải trang trí dọc mép trên và dưới; mark(x, y): họa tiết giữa thân */
+const each2 = (h, gap, fn) => { const n = Math.floor((h * 2 - 8) / gap), a = -(n - 1) * gap / 2; for (let i = 0; i < n; i++) fn(a + i * gap, i); };
+const LOG_ERA = {
+  9: { c: ['#a9764a', '#7d5330', '#cfa070', '#4a2e18'], m: '#8fae5a', g: 'bark', w: 'stone', edge: h => each2(h, 15, (x, i) => ov(i % 2 ? '#7fa84a' : '#5f8a38', x, -BH + 3, 7, 3)), mark(x, y) { g.globalAlpha = .8; ov('#a8402a', x, y, 11, 6); dot('#a8402a', x + 12, y - 5, 4); for (const q of [-8, -3, 4, 9]) ln('#a8402a', 2, x + q, y + 4, x + q + 1, y + 13); bow('#a8402a', 1.8, x + 13, y - 8, x + 19, y - 15, x + 22, y - 9); g.globalAlpha = 1; } },
+  10: { c: ['#9c6636', '#6f4420', '#c9935a', '#3f2410'], m: '#c9a24a', g: 'wood', w: 'stone', edge: h => { for (const y of [-BH + 3, -8]) { rect('#6b5a1c', -h, y, h * 2, 5); each2(h, 9, x => poly('#e8cf7a', x - 3, y + 4.4, x, y + .6, x + 3, y + 4.4)); } }, mark(x, y) { dot('#6b5a1c', x, y, 14); dot('#c9b45a', x, y, 12.4); g.fillStyle = '#6b5a1c'; g.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 3.4 : 10; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); dot('#f2dc7a', x, y, 3); } },
+  0: { c: ['#c9b06a', '#9a8240', '#e8d79a', '#6b5626'], m: '#b98a4a', g: 'bamboo', w: 'stone', edge: () => {}, mark(x, y) { poly('#5a4418', x - 21, y + 9.4, x, y - 14.4, x + 21, y + 9.4); poly('#f4e4b4', x - 17, y + 7, x, y - 11, x + 17, y + 7); poly('#d4b871', x + 2, y - 9, x + 17, y + 7, x + 5, y + 7); for (let i = 1; i < 4; i++) ln('#b8984e', .8, x - i * 4.4, y - 11 + i * 4.6, x + i * 4.4, y - 11 + i * 4.6); } },
+  1: { c: ['#b5281e', '#8a1c14', '#e2584a', '#4f0f0a'], m: '#e8b93f', g: 'lacquer', w: 'stone', edge: h => { for (const y of [-BH + 3, -7]) rect('#e8b93f', -h, y, h * 2, 3); each2(h, 26, x => cloudMark('#f2cf6a', x, -BH + 15, .7)); }, mark(x, y) { for (const k of [-1, 1]) cloudMark('#ffd97a', x + k * 13, y + 2, 1.2); dot('#ffd97a', x, y - 1, 6); dot('#b5281e', x, y - 1, 3); } },
+  11: { c: ['#8a1f16', '#64130c', '#c8452e', '#380805'], m: '#f2c94a', g: 'lacquer', w: 'stone', edge: h => { rect('#e8b93f', -h, -BH + 3, h * 2, 7); each2(h, 11, x => { rect('#8a1f16', x - 3.4, -BH + 4.6, 5, 3.6); rect('#e8b93f', x - 1.8, -BH + 4.6, 1.8, 2.2); }); for (let x = -h; x < h; x += 12) { g.strokeStyle = '#e8b93f'; g.lineWidth = 1.5; g.beginPath(); g.arc(x + 6, -3, 6, Math.PI, 0); g.stroke(); } }, mark(x, y) { bow('#f2c94a', 4.4, x - 26, y + 5, x - 13, y - 15, x, y); bow('#f2c94a', 4.4, x, y, x + 12, y + 13, x + 22, y - 3); dot('#f2c94a', x + 24, y - 5, 5); dot('#3a0a06', x + 25.4, y - 6, 1.2); for (const q of [-20, -12, 6, 14]) poly('#ffe9a8', x + q, y - 6, x + q + 3, y - 11, x + q + 5, y - 5); dot('#ff7a4a', x + 34, y - 7, 3); } },
+  12: { c: ['#b9764a', '#8f5230', '#e0a578', '#54290f'], m: '#d9b27a', g: 'wood', w: 'stone', edge: h => { for (let x = -h; x < h; x += 7) { ln('#d9b27a', 2.4, x, -BH + 8, x + 5, -BH + 3); } }, mark(x, y) { ov('#7a3a22', x, y + 3, 11, 11); rect('#7a3a22', x - 5, y - 12, 10, 6); rect('#e0a070', x - 7, y - 13, 14, 2.6); for (const q of [0, 5]) rect('#f2dfb0', x - 10.4, y + q, 20.8, 1.6); bow('#e0a070', 1.8, x - 8, y - 4, x - 16, y - 2, x - 10, y + 6); bow('#e0a070', 1.8, x + 8, y - 4, x + 16, y - 2, x + 10, y + 6); } },
+  2: { c: ['#7a4a2a', '#57321a', '#a9713f', '#2e180a'], m: '#c98a4a', g: 'slat', w: 'kg', edge: h => { rect('#e8b03a', -h, -BH + 2, h * 2, 6); rect('#a8701e', -h, -BH + 8, h * 2, 1.6); }, mark(x, y) { lantern(x, y, 11, '#e2382c', .35); } },
+  3: { c: ['#4f8a80', '#356a62', '#8fc0b4', '#1c3f3a'], m: '#c9a24a', g: 'louver', w: 'kg', edge: h => { for (const y of [-BH + 2, -7]) rect('#f0dfb4', -h, y, h * 2, 5); }, mark(x, y) { rr('#f0dfb4', x - 15, y - 14, 30, 28, 14); rr('#2c5a54', x - 12, y - 11, 24, 22, 11); for (const a of [0, 1.05, 2.1]) ln('#c9a24a', 1.6, x - Math.cos(a) * 11, y - Math.sin(a) * 10, x + Math.cos(a) * 11, y + Math.sin(a) * 10); dot('#c9a24a', x, y, 3); } },
+  13: { c: ['#a89a74', '#83764f', '#cfc39c', '#4d4429'], m: '#7a8a94', g: 'wood', w: 'kg', edge: h => { rect('#6f9a84', -h, -BH + 2, h * 2, 15); for (let x = -h + 5; x < h; x += 23) poly('#a89a74', x, -BH + 17, x + 5, -BH + 11 + hash(x) * 4, x + 12, -BH + 17); }, mark(x, y) { g.globalAlpha = .85; g.strokeStyle = '#8f2f22'; g.lineWidth = 1.8; g.strokeRect(x - 22, y - 7, 44, 17); label('TỔ 5', x, y + 2, 12, '#8f2f22'); g.globalAlpha = 1; } },
+  14: { c: ['#4f8fc4', '#32699a', '#9ccbec', '#1b3c5e'], m: '#e8503a', g: 'wood', w: 'kg', edge: h => { rect('#f5f0e2', -h, -BH + 2, h * 2, 6); rect('#e8503a', -h, -BH + 9, h * 2, 2.4); }, mark(x, y) { rr('#23202e', x - 20, y - 10, 40, 23, 3); rr('#f4e6c0', x - 17, y - 8, 34, 9, 1.5); rect('#e8503a', x - 17, y - 5, 34, 2); for (const k of [-9, 9]) { dot('#f5f0e2', x + k, y + 6, 4); dot('#23202e', x + k, y + 6, 1.7); } } },
+  4: { c: ['#e6c790', '#c9a566', '#fbe9c4', '#8f6c36'], m: '#8e97a8', g: 'ply', w: 'kg', edge: h => { for (const [q, col] of [[0, '#b98a4a'], [3, '#e9d0a0'], [6, '#b98a4a']]) rect(col, -h, -9 + q, h * 2, 3); }, mark(x, y) { rr('#5b79b8', x - 13, y - 11, 26, 22, 4); poly('#ffffff', x - 8, y, x, y - 7, x + 8, y); rect('#ffffff', x - 5.4, y, 10.8, 7); rect('#5b79b8', x - 1.6, y + 2, 3.2, 5); } },
+  15: { c: ['#b86a9a', '#8f4a78', '#e8a0c8', '#4f2044'], m: '#ffd36b', g: 'stripe', w: 'kg', edge: h => each2(h, 16, (x, i) => { const q = ['#ffd36b', '#ff8ab8', '#8fd0ff', '#7de0a0'][mod(i, 4)]; halo(GLOW, x, -BH + 6, 20, .55); dot(q, x, -BH + 6, 3); }), mark(x, y) { ln('#fff6e6', 2.6, x + 5, y + 7, x + 5, y - 11); ln('#fff6e6', 2.6, x + 5, y - 11, x + 13, y - 8); ov('#fff6e6', x, y + 8, 6, 4.4, -.3); } },
+  5: { c: ['#6a4a3a', '#4a3126', '#97705a', '#24150f'], m: '#c9d6e4', g: 'wood', w: 'kg', edge: h => { rect('#c9d6e4', -h, -BH + 3, h * 2, 2.4); rect('#5fd0ff', -h, -6, h * 2, 1.8); }, mark(x, y) { rr('#c9d6e4', x - 25, y - 13, 50, 26, 3); const q = g.createLinearGradient(x - 22, y - 11, x + 22, y + 11); q.addColorStop(0, '#9fdcf8'); q.addColorStop(1, '#2f6fa8'); rr(q, x - 22.6, y - 10.6, 45.2, 21.2, 2); poly('rgba(255,255,255,.4)', x - 12, y + 10, x - 2, y - 10, x + 5, y - 10, x - 5, y + 10); } },
+  16: { c: ['#c49a62', '#9a7340', '#e6c792', '#5a4020'], m: '#6fb86a', g: 'wood', w: 'kg', edge: h => { each2(h, 13, (x, i) => { ov(i % 2 ? '#5fae52' : '#8fd07a', x, -BH + 4, 8, 4, .2); if (i % 4 === 1) dot('#ff8ab8', x + 3, -BH + 5, 2.4); if (i % 3 === 0) { ln('#4f9f5a', 1.4, x, -BH + 6, x + 1, -BH + 17); ov('#6fc05a', x + 2, -BH + 18, 3, 1.8, .6); } }); }, mark(x, y) { ln('#3f8a4a', 2.6, x, y + 12, x, y - 2); ov('#6fc05a', x - 8, y - 4, 9, 5, .5); ov('#4f9f5a', x + 8, y - 6, 9, 5, -.5); } },
+  6: { c: ['#33265e', '#221844', '#5a48a0', '#0e0826'], m: '#28e0ff', g: 'wood', w: 'core', edge: h => { rect('#ff3fc0', -h, -BH + 3, h * 2, 2.6); rect('#28e0ff', -h, -6, h * 2, 2.6); halo(GLOW_PINK, 0, -BH + 4, h * 1.7, .45); halo(GLOW_CYAN, 0, -5, h * 1.7, .45); }, mark(x, y) { rr('#0e0826', x - 24, y - 11, 48, 22, 3); g.strokeStyle = '#ff3fc0'; g.lineWidth = 1.8; g.strokeRect(x - 22, y - 9, 44, 18); label('GỖ', x, y + 1, 13, '#7df0ff'); } },
+  17: { c: ['#f4e6cc', '#dcc8a4', '#ffffff', '#b99a62'], m: '#f0c45a', g: 'wood', w: 'core', edge: h => { rect('#f0c45a', -h, -BH + 3, h * 2, 2.4); each2(h, 17, x => { dot('#ffffff', x, -4, 7); dot('#dfeafa', x + 7, -2, 5); }); }, mark(x, y) { for (const [a, b, r] of [[-11, 3, 7], [0, -3, 10], [11, 3, 7]]) dot('#bcd8f4', x + a, y + b + 1.6, r); for (const [a, b, r] of [[-11, 2, 6.4], [0, -4, 9.4], [11, 2, 6.4]]) dot('#ffffff', x + a, y + b, r); } },
+  7: { c: ['#c9a276', '#a67e52', '#ecd0a8', '#5d6b8c'], m: '#dfe6f2', g: 'wood', w: 'core', edge: h => { for (const y of [-BH + 2, -11]) { rect('#e8edf6', -h, y, h * 2, 9); rect('#8d9ab8', -h, y + 8, h * 2, 1.4); } rect('#ff8a3c', -h, -5, h * 2, 1.8); }, mark(x, y) { dot('#5d6b8c', x, y, 14); dot('#101a3e', x, y, 11); dot('#5fb8ee', x, y + 7, 7.4); for (const [a, b] of [[-5, -4], [4, -6], [1, -1]]) dot('#fff', x + a, y + b, 1); g.strokeStyle = '#e8edf6'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 12.4, 0, 7); g.stroke(); } },
+  18: { c: ['#a8583a', '#7d3a22', '#d98a64', '#41190c'], m: '#ececec', g: 'wood', w: 'core', edge: h => { rect('#e8ddd0', -h, -10, h * 2, 8); g.save(); g.beginPath(); g.rect(-h, -10, h * 2, 8); g.clip(); for (let x = -h - 8; x < h; x += 14) poly('#ff8a3c', x, -2, x + 7, -2, x + 14, -10, x + 7, -10); g.restore(); each2(h, 34, (x, i) => ov('rgba(226,140,96,.7)', x + i % 2 * 6, -BH + 4, 13, 3)); }, mark(x, y) { rr('#ececec', x - 15, y - 13, 30, 24, 11); rr('#4a2a22', x - 12, y - 10, 24, 18, 8); ln('#6fc05a', 2.2, x, y + 7, x, y - 2); ov('#8fd07a', x - 4, y - 3, 4.6, 2.6, .5); ov('#6fb86a', x + 4, y - 4, 4.6, 2.6, -.5); } },
+  19: { c: ['#0d4a56', '#0a3540', '#1fbfae', '#35f0d8'], m: '#ff5ac8', g: 'pixel', w: 'core', edge: h => { for (const y of [-BH + 3, -5]) rect('#35f0d8', -h, y, h * 2, 1.8); halo(GLOW_CYAN, 0, -BH / 2, h * 2, .22); }, mark(x, y) { ['0011100', '0111110', '1101011', '1111111', '0111110', '0010100', '0010100'].forEach((r, j) => [...r].forEach((q, i) => { if (+q) rect(j > 4 ? '#ff5ac8' : '#35f0d8', x - 12.6 + i * 3.6, y - 12 + j * 3.6, 3, 3); })); } },
+  20: { c: ['#9a78cc', '#7452a8', '#d8c0f8', '#3f2470'], m: '#ffd9f2', g: 'wood', w: 'core', edge: h => each2(h, 21, (x, i) => { const q = ['#ffb0dc', '#8ff0ff', '#ffd98a'][mod(i, 3)]; poly(q, x - 6, -BH + 2, x + 6, -BH + 2, x, -BH + 14); poly('rgba(255,255,255,.5)', x - 6, -BH + 2, x, -BH + 2, x, -BH + 14); }), mark(x, y) { poly('#8ff0ff', x - 13, y - 4, x - 6, y - 13, x + 6, y - 13, x + 13, y - 4, x, y + 13); poly('rgba(255,255,255,.55)', x - 13, y - 4, x - 6, y - 13, x, y - 4); poly('rgba(60,30,140,.3)', x + 13, y - 4, x, y + 13, x + 3, y - 4); halo(GLOW_PINK, x, y, 60, .35); } },
+  8: { c: ['#f6ecd8', '#e6cfe8', '#ffffff', '#b8a0d8'], m: '#ffffff', g: 'wood', w: 'core', edge: h => { for (const [y, q] of [[-BH + 3, '#a8ecff'], [-6, '#ffc0f0']]) rect(q, -h, y, h * 2, 3); halo(GLOW_CYAN, -h * .5, -BH / 2, h * 1.5, .22); halo(GLOW_PINK, h * .5, -BH / 2, h * 1.5, .22); }, mark(x, y) { halo(GLOW, x, y, 60, .7); spark(x, y, 14, '#fff6b0'); spark(x, y, 8, '#ffffff'); } }
+};
+const logCache = new Map();
+function paintLog(id, v, night, kind) {
+  const E = LOG_ERA[kind] || LOG_ERA[4], w = LOGS[id].w, h = w / 2, k = id === 'long' ? .12 : id === 'cube' ? .2 : id === 'heavy' ? -.38 : 0, dim = E.w === 'core' ? .08 : .2;      // cùng chất liệu, mỗi loại khối đậm nhạt khác nhau
+  const [base, dark, hi, ink] = E.c.map(q => rgb(mix(mix(hex(q), hex(k > 0 ? '#ffffff' : '#160a04'), Math.abs(k)), NIGHT, night * dim))), metal = tone2(E.m, night, dim), R = i => hash(i * 7.3 + v * 31 + w);
+  const plank = (y0, bh, j, knot) => {                     // một tấm ván: vân chạy dọc, uốn quanh mấu gỗ
+    const kx = (R(j + 3) > .5 ? 1 : -1) * (h * (id === 'long' ? .76 : .5) + R(j + 4) * h * .14), ky = y0 + bh * (.4 + R(j + 5) * .25), kr = Math.min(7, bh * .16) + 1;
+    for (let i = 1; i < bh / 6; i++) {
+      const y = y0 + i * 6 + (R(i + j * 20) - .5) * 3, push = knot ? (y < ky ? -1 : 1) * Math.max(0, 1 - Math.abs(y - ky) / 17) * (kr + 3) : 0; g.strokeStyle = i % 3 ? dark : ink; g.globalAlpha = i % 3 ? .55 : .28; g.lineWidth = i % 2 ? 1.2 : 1.8;
+      g.beginPath(); g.moveTo(-h, y); g.bezierCurveTo(kx - 46, y + (R(i) - .5) * 6, kx - 20, y + push, kx, y + push); g.bezierCurveTo(kx + 20, y + push, kx + 46, y + (R(i + 40) - .5) * 6, h, y); g.stroke();
+    }
+    g.globalAlpha = 1; if (knot) { ov(dark, kx, ky, kr * 1.5, kr); ov(ink, kx, ky, kr * .85, kr * .5); }
+  };
+  rr(ink, -h, -BH, w, BH, 5); rr(base, -h + 1.6, -BH + 1.6, w - 3.2, BH - 3.2, 4); g.save(); g.beginPath(); g.rect(-h + 2, -BH + 2, w - 4, BH - 4); g.clip();
+  if (id === 'cube' && E.g !== 'pixel' && E.g !== 'louver' && E.g !== 'bamboo') {      // mặt cắt ngang thân cây: vòng tuổi và vết nứt
+    const cx = (R(1) - .5) * 14, cy = -BH / 2 + (R(2) - .5) * 8; g.strokeStyle = dark;
+    for (let i = 1; i < 11; i++) { g.lineWidth = i % 3 ? 1.1 : 2; g.beginPath(); g.ellipse(cx, cy, i * 6.4, i * 5.3 + R(i) * 2, R(i + 9) * .3, 0, 7); g.stroke(); }
+    ov(dark, cx, cy, 3.4, 2.8); g.globalAlpha = .6; for (const a of [.5, 2.4, 4.4]) ln(ink, 1.2, cx + Math.cos(a) * 9, cy + Math.sin(a) * 7, cx + Math.cos(a + .08) * 34, cy + Math.sin(a + .08) * 28); g.globalAlpha = 1;
+  } else if (E.g === 'bamboo') {                           // bó tre: từng ống tròn, có đốt
+    for (let j = 0; j < 5; j++) { const y = -BH + j * 13.2; rect(j % 2 ? hi : base, -h, y, w, 13.2); rect('rgba(255,255,230,.4)', -h, y + 2, w, 2.6); rect('rgba(80,60,10,.28)', -h, y + 10, w, 3.2); for (let x = -h + 14 + R(j) * 30; x < h; x += 44) { rect(ink, x, y, 1.8, 13.2); rect(hi, x + 1.8, y, 2, 13.2); } }
+  } else if (E.g === 'louver') { for (let y = -BH + 9; y < -8; y += 7) { rect(dark, -h, y, w, 3); rect(hi, -h, y + 3, w, 1.2); } for (let x = -h + 48; x < h - 20; x += 49) { rect(base, x - 4, -BH, 8, BH); rect(ink, x - .6, -BH, 1.2, BH); } }
+  else if (E.g === 'pixel') { for (let y = -BH; y < 0; y += 6) for (let x = -h; x < h; x += 6) { const q = hash(Math.floor(y / 12) * 9 + Math.floor((x + R(Math.floor(y / 6)) * 18) / 18) * 3 + v); if (q > .45) { g.globalAlpha = q * .55; rect(q > .8 ? hi : dark, x, y, 5.2, 5.2); } } g.globalAlpha = 1; }
+  else {
+    const boards = E.g === 'ply' || E.g === 'lacquer' ? 1 : id === 'heavy' ? 3 : id === 'long' ? 2 : 1, bh = BH / boards;
+    if (E.g === 'slat') for (let x = -h, q = 0; x < h; x += 22, q++) { if (q % 2) rect('rgba(0,0,0,.12)', x, -BH, 22, BH); rect(ink, x, -BH, 1.6, BH); rect(hi, x + 1.6, -BH, 1.2, BH); }
+    else if (E.g === 'stripe') for (let x = -h - 40, q = 0; x < h; x += 24, q++) if (q % 2) poly('rgba(255,240,210,.32)', x, 0, x + 24, 0, x + 50, -BH, x + 26, -BH);
+    if (E.g === 'lacquer') { g.globalAlpha = .4; plank(-BH, BH, 0, false); g.globalAlpha = 1; poly('rgba(255,255,255,.12)', -h * .5, 0, -h * .1, -BH, h * .15, -BH, -h * .25, 0); }
+    else for (let j = 0; j < boards; j++) { plank(-BH + j * bh, bh, j, E.g !== 'ply'); if (j) { rect(ink, -h, -BH + j * bh - 1.2, w, 2.4); rect(hi, -h, -BH + j * bh + 1.2, w, 1.2); } }
+    if (E.g === 'bark') for (let i = 0; i < w / 9; i++) { const x = -h + i * 9 + R(i) * 6, y = R(i + 5) > .5 ? -BH + 4 + R(i + 3) * 9 : -12 + R(i + 3) * 8; ln(ink, 2, x, y, x + 7, y + 1.4); }
+  }
+  g.globalAlpha = 1; E.edge(h);
+  if (id === 'long') { for (const x of [-46, 46]) E.mark(x, -BH / 2 + 2); } else if (id === 'mid') E.mark(0, -BH / 2 + 2);
+  if (night > 0 && dim > .1) rect(`rgba(13,20,52,${night * .1})`, -h, -BH, w, BH);
+  g.restore(); rect(hi, -h + 5, -BH + 1.6, w - 10, 1.6); rect('rgba(30,12,0,.2)', -h + 3, -5, w - 6, 3);
+  const nail = (x, y, r = 2.6) => { dot('rgba(20,8,0,.45)', x + .8, y + 1, r); dot(metal, x, y, r); dot('rgba(255,255,255,.75)', x - r * .3, y - r * .35, r * .35); };
+  if (id === 'heavy') {                                    // khối nặng: hai đai ở hai đầu và vật nặng ở giữa, thời nào cũng nhận ra
+    const band = tone2(shade2(E.m), night, dim);
+    for (const x of [-h + 6, h - 21]) { if (E.w === 'stone' && (kind === 9 || kind === 0 || kind === 12)) { for (let y = -BH + 1; y < -2; y += 6) { rr(band, x, y, 15, 5.4, 2.4); rect(metal, x + 1, y + 1, 13, 1.4); } } else { rect(band, x, -BH, 15, BH); rect(metal, x, -BH, 3, BH); for (const y of [-55, -33, -11]) nail(x + 9, y, 3); } }
+    if (E.w === 'stone') { ov('rgba(20,8,0,.4)', 1, -29, 21, 17); ov(tone2('#6e675e', night, .4), 0, -31, 21, 17); ov(tone2('#9a9184', night, .4), -3, -35, 15, 10); ov(tone2('#beb5a6', night, .4), -7, -39, 6, 3.4); bow(metal, 3.4, -20, -35, 0, -25, 20, -35); bow(metal, 3.4, -4, -48, 4, -31, 0, -14); }
+    else if (E.w === 'kg') { const q = tone2('#39404f', night, .4); poly(q, -18, -13, 18, -13, 12.6, -40, -12.6, -40); g.strokeStyle = q; g.lineWidth = 4; g.beginPath(); g.arc(0, -43, 6, 0, 7); g.stroke(); poly(tone2('#5b6476', night, .4), -14, -16, -10, -37, -6, -37, -9, -16); label('KG', 1, -25, 11, '#ffd97a'); }
+    else { dot('#1a1836', 0, -BH / 2, 18); g.strokeStyle = metal; g.lineWidth = 3; g.beginPath(); g.arc(0, -BH / 2, 17, 0, 7); g.stroke(); const q = g.createRadialGradient(-3, -BH / 2 - 4, 1, 0, -BH / 2, 13); q.addColorStop(0, '#ffffff'); q.addColorStop(.4, '#ffd36b'); q.addColorStop(1, '#e8503a'); dot(q, 0, -BH / 2, 12); halo(GLOW, 0, -BH / 2, 62, .6); }
+  } else if (E.g === 'bamboo') for (const x of [-h + 12, h - 24]) for (let i = 0; i < 3; i++) rr(i % 2 ? '#8a6632' : '#c99f5b', x + i * 4, -BH + .5, 4, BH - 1, 1.6);
+  else for (const x of [-h + 9, h - 9]) for (const y of [-BH + 17, -15]) nail(x, y);
+}
+const shade2 = q => '#' + hex(q).map(x => Math.round(x * .55).toString(16).padStart(2, '0')).join('');
+function drawLog(b, night) {
+  const nq = Math.round(night * 8), v = b.seed % 4, w = LOGS[b.log].w, P = 3, key = `${b.era}|${b.log}|${v}|${nq}|${blockRes}`; let img = logCache.get(key);
+  if (!img) { const main = g; img = sprite(Math.ceil((w + P * 2) * blockRes), Math.ceil((BH + P * 2) * blockRes), c => { g = c; try { g.setTransform(blockRes, 0, 0, blockRes, (w / 2 + P) * blockRes, (BH + P) * blockRes); paintLog(b.log, v, nq / 8, b.era); } finally { g = main; } }); if (logCache.size > 48) logCache.delete(logCache.keys().next().value); logCache.set(key, img); }
+  g.drawImage(img, -w / 2 - P, -BH - P, w + P * 2, BH + P * 2);
+}
+/* Trục tháp: vạch đứt trên nóc, để biết chỗ thả bù */
+function drawAxis() {
+  if (!timber || !floors || state !== 'play' || teeter) return;
+  const x = tower[0].x + sway(floors), y = topY(), a = clamp((Math.abs(tilt) - .12) / .2, 0, 1); if (a <= 0) return;
+  g.globalAlpha = a * .9; g.setLineDash([7, 7]); g.lineCap = 'butt'; line(2.4, '#fff3c8', [x, y - 4, x, y - 118]); g.setLineDash([]); poly('#fff3c8', x - 7, y - 15, x + 7, y - 15, x, y - 3); g.globalAlpha = 1;
+}
+/* Thanh cân bằng ở HUD, và viền đỏ khi nguy hiểm */
+function drawGauge() {
+  if (!timber || (state !== 'play' && state !== 'ending')) return;
+  const k = clamp(tiltNow, -1, 1), A = Math.abs(k), hot = A > LOG_WARN, w = 188, x = VW / 2, y = VH - 40, beat = calm ? .8 : .55 + .45 * Math.sin(time * 7), col = hot ? '#ff5a4a' : A > .3 ? '#ffc531' : '#5fe08a';
+  if (hot) { const a = clamp((A - LOG_WARN) / .3, .35, 1) * beat; for (const [i, q] of [[0, .3], [1, .5], [2, .85]]) { const e = 18 - i * 6; g.strokeStyle = `rgba(255,50,40,${a * q * .7})`; g.lineWidth = e; g.strokeRect(e / 2, e / 2, VW - e, VH - e); } }
+  rr('rgba(16,24,48,.84)', x - w / 2 - 12, y - 14, w + 24, 34, 17);
+  for (const [a, b, c] of [[-1, -LOG_WARN, '#c8352a'], [-LOG_WARN, -.3, '#d99a20'], [-.3, .3, '#2f8f55'], [.3, LOG_WARN, '#d99a20'], [LOG_WARN, 1, '#c8352a']]) rect(c, x + a * w / 2, y, (b - a) * w / 2, 7);
+  rect('#ffffff', x - 1, y - 3, 2, 13);
+  const m = x + k * w / 2; poly(col, m - 7, y - 10, m + 7, y - 10, m, y + 1); rr(col, m - 2.5, y - 2, 5, 13, 2.5);
+  g.textAlign = 'center'; g.font = `800 12px ${getFont}`; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
+  const text = teeter ? 'Sắp đổ!' : A <= .3 ? 'Thăng bằng' : k > 0 ? '◀ Thả bù bên trái' : 'Thả bù bên phải ▶'; g.strokeText(text, x, y - 21); g.fillStyle = hot ? '#ffb0a6' : '#ffffff'; g.fillText(text, x, y - 21);
+  if (block && block.mode === 'hang' && block.log && block.age > .25 && (block.log === 'heavy' || floors < 6)) { const t = LOGS[block.log].n; g.font = `800 14px ${getFont}`; const X = VW / 2 - cam.x + block.x, Y = groundSY + cam.y + block.y + BH / 2 + 20; g.strokeText(t, X, Y); g.fillStyle = block.log === 'heavy' ? '#ffd34d' : '#fff'; g.fillText(t, X, Y); }
+}
+
 function drawBlock(b, night) {
+  if (b.log) { drawLog(b, night); return; }
   drawFacade(b, night);
   if (b.mode === 'cut') return;
   const k = b.grow < 1 ? 1 - (1 - b.grow) ** 3 : 1, w = k < 1 ? lerp(b.w0, b.wd, k) : b.wd;
@@ -3285,6 +3483,7 @@ async function savePoster() {
 /* --- 6A. Cờ kỷ lục cũ và cờ người thách, cắm bên trái tháp ở đúng tầng --- */
 function setMarks() {
   marks = []; if (trip || duo) return;
+  if (timber) { if (logBest.f >= 3) marks.push({ f: logBest.f, name: 'Kỷ lục', col: '#e09a12', t: 9, x: null, passed: false, up: 0 }); return; }
   const old = best.floors, put = (f, name, col) => marks.push({ f, name, col, t: 9, x: null, passed: floors > f, up: marks.some(m => Math.abs(m.f - f) < 1) ? 30 : 0 });
   if (old >= 3) put(old, 'Kỷ lục', '#e09a12');
   if (facing() && duel.f >= 2) put(duel.f, duel.n, '#c8352a');
@@ -3401,7 +3600,7 @@ const queueGo = () => mod(trial.t, 2.5) > 1.25;
 const beatOff = () => { const u = mod(trial.t, TRIAL_BEAT); return Math.min(u, TRIAL_BEAT - u); };
 const side = () => hash(floors * 3 + 1) < .5 ? -1 : 1;
 function startTrial() {
-  trial = null; if (duo || floors % ERA_SIZE !== ERA_SIZE - 1 || trialAt === floors) return;
+  trial = null; if (duo || timber || floors % ERA_SIZE !== ERA_SIZE - 1 || trialAt === floors) return;
   const [id, name, rule] = TRIALS[eraAt(floors)]; trial = { id, t: 0, held: phase, beats: 0, hit: false, fell: 0 };
   banner = { name: `Thử tài: ${name}`, sub: rule, note: 'Đạt có thưởng, hỏng không mất mạng', t: 0 }; sfx.trial();
 }
@@ -3418,6 +3617,7 @@ function stepTrial(dt) {
 }
 const swingRate = () => {
   if (duo) return 1 + Math.min(.55, floors * .011);        // hai người: nhanh dần để ván có hồi kết
+  if (timber) return 1.1 + Math.min(.8, floors * .016);    // xếp gỗ: cẩu vung nhanh dần
   if (!trial) return 1; const t = trial.t;
   return trial.id === 'fast' ? 1.5 : trial.id === 'freeze' ? (mod(t, 1.6) < 1 ? 1.35 : 0) : trial.id === 'flip' ? (hash(Math.floor(t / .85) + floors) < .42 ? -1 : 1) : 1;
 };
@@ -3719,6 +3919,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { fSum = fN = 0; sfx.sleep(document.hidden); if (document.hidden) pause(); });   // chuyển ứng dụng thì ngừng âm thanh
 $('form').addEventListener('submit', e => { e.preventDefault(); sfx.unlock(); join(e.submitter && e.submitter.id === 'resume' ? 'resume' : ''); });
 $('trip').addEventListener('click', () => { sfx.unlock(); join('trip'); });
+$('timber').addEventListener('click', () => { sfx.unlock(); join('timber'); });
 $('name').addEventListener('input', () => { $('nameErr').textContent = ''; });
 function goHome() {
   paused = false; setMode(''); state = 'start'; reset();
