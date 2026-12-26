@@ -133,6 +133,9 @@
   #myTitle { margin-top: 3px; font-size: 15px; font-weight: 800; color: #8a5a00; } #over .links #shot { grid-column: 1 / -1; } #again.btn2 { display: block; width: 100%; margin-top: 16px; }
   #pause .btn, #pause .btn2 { display: block; width: 100%; margin-top: 14px; } #pauseInfo { margin: 8px 0 18px; font-weight: 700; } #pause .btn2 + .btn2 { margin-top: 10px; } #pause .note { margin: 14px 0 0; }
   #pub { margin: 0 0 10px; font-size: 13px; line-height: 1.35; font-weight: 600; } #pub[hidden], #resend[hidden] { display: none; }
+  #quip { margin: -8px 0 16px; font-size: 15.5px; line-height: 1.35; font-weight: 700; color: #8a4a12; } #quip:empty { display: none; }
+  #aim { position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 58px; height: 58px; padding: 0; display: flex; align-items: center; justify-content: center; border: 2px solid var(--crane); border-radius: 50%; color: #fff; font: 800 14px/1 var(--font); cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+  #aim[hidden] { display: none; } #aim { flex-direction: column; gap: 1px; } #aim i { font: 800 12px/1 var(--font); } #aim.on i { color: var(--ink); } #aim svg { width: 25px; height: 25px; fill: var(--crane); stroke: var(--crane); stroke-width: 2; stroke-linejoin: round; } #aim b { position: absolute; right: -4px; top: -5px; min-width: 22px; padding: 4px 5px; border-radius: 11px; background: var(--crane); color: var(--ink); text-align: center; } #aim.on { background: var(--crane); } #aim.on svg { fill: var(--ink); stroke: var(--ink); }
   #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(320px, 90vw); padding: 10px 18px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; line-height: 1.35; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 5; overflow-wrap: anywhere; }
   #toast.show { opacity: 1; }
   #toast b { color: var(--crane); }
@@ -230,6 +233,7 @@
 </div>
 <div id="foot">
   <div id="era" class="plate" hidden><b id="eraName"></b><span id="eraNext"></span><span id="eraChase"></span></div>
+  <button id="aim" class="plate" type="button" aria-label="Thả rọi: hiện đường gióng tâm cho một lượt thả" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M8 12h8l-4 9z"/></svg><i>Rọi</i><b id="aimN"></b></button>
   <div id="side">
     <div id="buffSlow" class="plate" hidden></div>
     <div id="buffWide" class="plate" hidden></div>
@@ -239,7 +243,7 @@
 
 <div id="start" class="screen">
   <h1>Tháp Trên Mây</h1>
-  <p class="mouse">Nhấn Space hoặc click để thả khối nhà. Lệch thì bị cắt, Perfect thì nở rộng. Click chim, bóng bay (hoặc nhấn F) để lấy trợ giúp.</p>
+  <p class="mouse">Nhấn Space hoặc click để thả khối nhà. Lệch thì bị cắt, Perfect thì nở rộng. Click chim, bóng bay (hoặc nhấn F) để lấy trợ giúp, nhấn R để thả rọi.</p>
   <p class="finger">Chạm để thả khối nhà. Lệch thì bị cắt, Perfect thì nở rộng.</p>
   <div id="duel" hidden></div>
   <form id="form" novalidate>
@@ -268,6 +272,7 @@
     <div id="record">Kỷ lục mới</div>
     <div id="rank"></div>
     <p id="result"><strong id="oScore">0</strong> điểm<small><span id="oFloors">0</span> tầng, <span id="oEra"></span></small><small id="oBest"></small></p>
+    <p id="quip"></p>
     <ol id="mini" class="rows" aria-label="Bảng xếp hạng quanh bạn"></ol>
     <button id="climb" class="btn" type="button" hidden>Leo tiếp (vô tận)</button>
     <button id="again" class="btn" type="button">Chơi lại</button>
@@ -398,6 +403,7 @@ const SLOW_TIME = 7, SLOW_RATE = .65; // bắn trúng chim: cẩu lắc chậm c
 const WIDE_DROPS = 3, WIDE = 15;     // bắn trúng bóng: 3 lần thả kế có vùng Perfect rộng gần gấp đôi
 const SUMMIT = 210;                  // xếp xong tầng này là thắp sáng đỉnh tháp, sau đó leo tiếp vô tận
 const QUEST_WIDEN = 12, QUEST_POINTS = 100;    // thưởng nhiệm vụ ngay trong ván
+const AIMS = 1, AIMS_MAX = 2, AIM_EVERY = 5;    // thả rọi: có sẵn 1 lần mỗi ván, thêm 1 sau mỗi 5 Perfect liên tiếp, giữ tối đa 2
 const HELP_AT = 56, HELP = 12, HOUR_DROPS = 2; // tầng thứ 5 mỗi chặng: nhà hẹp dưới 56 thì được đắp thêm 12; Giờ Vàng x2 điểm
 const SLOWMO = .4, SLOWMO_RATE = .38;          // khoảnh khắc thót tim: chậm lại 0,4 giây
 // Nét riêng của 5 nhóm thời đại
@@ -581,38 +587,91 @@ const sfx = (() => {
     f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     s.connect(f); f.connect(env(t, peak, attack, dur)); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
   }
-  /* Nhạc nền tự sinh: mỗi nhóm thời đại một âm giai, một nhịp, một tiếng đàn. Giai điệu là đoạn 16 nhịp lặp lại rồi biến đổi dần. */
+  /* ---------- Nhạc nền: mỗi thời đại một bản riêng, theo đúng thứ tự ERAS ----------
+     mel/bass: mỗi ký tự một bước, 0-9 a-e là bậc trong âm giai, '-' là nghỉ. drum: k trống cái, s trống lẫy, h chũm chọe, t trống da, g chiêng, w mõ, c vỗ tay.
+     pad: các bậc của hợp âm ngân, đổi sau mỗi 8 bước. */
+  const BAC = [0, 2, 5, 7, 9], NAM = [0, 3, 5, 7, 10], XUAN = [0, 2, 5, 7, 10], MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], LYD = [0, 2, 4, 6, 7, 9, 11], TOAN = [0, 2, 4, 6, 8, 10];
   const SONGS = [
-    { root: 196, scale: [0, 2, 5, 7, 9], beat: .34, type: 'triangle', dur: .9, rest: .38, drum: 8 },     // cổ đại: ngũ cung, tiếng gảy, trống trầm
-    { root: 220, scale: [0, 3, 5, 7, 10], beat: .31, type: 'sine', dur: .7, rest: .42, drum: 0 },          // phố xá: man mác
-    { root: 246.9, scale: [0, 2, 4, 7, 9], beat: .29, type: 'sine', dur: .55, rest: .36, drum: 4 },        // hiện đại: tươi sáng
-    { root: 220, scale: [0, 3, 7, 10, 12], beat: .22, type: 'square', dur: .26, rest: .3, drum: 4 },       // công nghệ, vũ trụ: rải nốt
-    { root: 261.6, scale: [0, 4, 7, 9, 14], beat: .44, type: 'sine', dur: 1.9, rest: .45, drum: 0 }        // đỉnh cao: ngân dài
+    { root: 294, scale: NAM, beat: .27, lead: 'bone', mel: '0---2-3-2---0---3---5-3-2-0-----', bass: '0-------0-------0-------2-------', drum: 't--tt---t--tt-t-', vol: 1.08 },                 // hang động: sáo xương, trống da
+    { root: 262, scale: XUAN, beat: .19, lead: 'bronze', mel: '0--2--4-5-4-2---4--5--7-5-4-2-0-', bass: '0---0---3---3---', drum: 'g--tt-t-t--tt-tt', vol: 0.76 },                         // Đông Sơn: trống đồng, chiêng
+    { root: 392, scale: BAC, beat: .33, lead: 'flute', mel: '4---3-2-3-------2---1-0-1-------4---5-7-5---4---3-2-1---0-------', bass: '0-------2-------', drum: '', vol: 1.11 },                 // nhà tranh: sáo trúc ru
+    { root: 330, scale: BAC, beat: .155, lead: 'zither', mel: '5-5-7-5-4-2-4---5-5-7-9-7-5-7---9-7-5-7-5-4-2-4-2-0-2-4-5---5---', bass: '0---0---2---3---', drum: 't-ttw-t-t-ttwwt-', vol: 0.72 },             // đình làng: trống hội rộn ràng
+    { root: 294, scale: BAC, beat: .3, lead: 'zither', mel: '7---5---4-5-4-2-0---2-4-5-------9---7---5-7-5-4-2---4-2-0-------', bass: '0-------3-------', drum: 'g---------------t-----t-t-------', pad: ['024', '135', '024', '246'], vol: 1.15 },   // hoàng thành: nhã nhạc khoan thai
+    { root: 349, scale: NAM, beat: .165, lead: 'bamboo', mel: '0-2-3-5-3-2-0-2-3-5-7-5-3---2-0-', bass: '0--0--2-0--0--3-', drum: 'w--ww-w-w--ww-ww', vol: 0.94 },                         // làng nghề: đàn t'rưng, nhịp gõ
+    { root: 330, scale: NAM, beat: .25, lead: 'zither', mel: '5--4--3--2-----3--4--5--3-----7--5--4--3-----2--3--2--0-----', bass: '0-----2-----', bar: 6, drum: 't--w-w', vol: 1.20 },                             // phố cổ: nhịp ba dìu dặt
+    { root: 349, scale: MAJ, beat: .2, lead: 'accord', mel: '4-----5-4-2-----1-2-3-----4-3-1-----0---4-----7-6-5-----4-5-4-3-2-1-0-------', cut: 72, bass: '0-----4-----3-----4-----', bar: 6, drum: 'k-h-h-', vol: 1.60 },    // Đông Dương: van-xơ phong cầm
+    { root: 294, scale: MIN, beat: .26, lead: 'guitar', mel: '4-4-5-4-2-0-2---3-3-4-3-1-----1-2-2-3-2-0-2-4---3-2-1-6-0-------', bass: '0--0-0--3--3-3--4--4-4--0--0-0--', drum: 'k--w--wwk--w--w-', vol: 1.14 },         // khu tập thể: ghi-ta điệu bolero
+    { root: 330, scale: MIN, beat: .15, lead: 'synth', mel: '7---7-6-4---2---3---3-4-6-------5---5-4-2---1---2-2-4-6-4-------', bass: '0-0-7-0-5-5-c-5-3-3-a-3-4-4-b-4-', drum: 'k-h-s-h-k-k-s-hh', vol: 1.07 },         // nhà ống thập niên 90: nhạc trẻ điện tử
+    { root: 392, scale: MAJ, beat: .17, lead: 'guitar', mel: '0-2-4-2-5-4-2---0-2-4-7-5-4-----5-5-4-2-3-3-2-0-1-2-1-6-0-------', bass: '0---4---5---3---', drum: 'k---c---k-k-c---', vol: 0.91 },                         // chung cư: tươi vui, vỗ tay
+    { root: 330, scale: XUAN, beat: .14, lead: 'guitar', mel: '5--5--7-5-4-2---4--4--5-4-2-0---5--7--9-7-5-7---5-4-2-4-2-0-----', bass: '0--0--0-3--3--3-2--2--2-4--4--4-', drum: 'k-htsht-k-htshtt', pad: ['024', '135'], vol: 0.78 },   // phố đi bộ: ban nhạc đường phố
+    { root: 262, scale: MAJ, beat: .28, lead: 'epiano', mel: '--4---6---5-4---2-----4---------1---3---5-4-3---2---1-0---------', bass: '1-----1-4-----4-0-----0-5-----5-', drum: 'k--hs--hk-khs--h', pad: ['1357', '4682', '0246', '5702'], vol: 1.02 },    // cao ốc: jazz thư giãn
+    { root: 349, scale: LYD, beat: .26, lead: 'box', mel: '4-5-7-9---7-5---4-3-4-----------2-3-4-7---5-4---3-1-0-----------', bass: '0-------4-------', drum: '--w-----w-------', pad: ['024', '146'], vol: 1.30 },   // tháp sinh thái: hộp nhạc trong veo
+    { root: 220, scale: MIN, beat: .125, lead: 'synth', mel: '0-2-4-7-4-2-4-2-0-2-4-7-9-7-4-2-5-7-9-7-5-4-5-4-6-8-6-4-6-4-3-1-', bass: '0-000-0-0-000-0-5-555-5-3-333-4-', drum: 'k---s---k-k-s---', hat: 1, vol: 1.60 },    // phố neon: synthwave
+    { root: 392, scale: MAJ, beat: .23, lead: 'harp', mel: '0-2-4-7-9-7-4-2-3-5-7-a-7-5-3---1-3-5-8-5-3-1---4-6-8-b-8-6-4---', bass: '0-------3-------1-------4-------', drum: '', pad: ['024', '357', '135', '468'], vol: 0.92 },   // thành phố trên mây: hạc cầm
+    { root: 294, scale: LYD, beat: .37, lead: 'glass', mel: '4-------8---7-------5---4-------2-------6---4-------3---1-------', bass: '0---------------1---------------', drum: '', beep: 1, pad: ['0247', '1358'], vol: 1.45 },    // trạm vũ trụ: tĩnh lặng, tiếng bíp
+    { root: 220, scale: MIN, beat: .24, lead: 'bone', mel: '0-----1-0-----------4-----3-1---0-----5-4-------3---1---0-------', bass: '0-0---0-0-0---0-5-5---5-4-4---4-', drum: 'k-----t-k--k--t-', pad: ['024', '024', '572', '461'], vol: 1.20 },    // Sao Hỏa: sa mạc mênh mang
+    { root: 440, scale: MIN, beat: .105, lead: 'chip', mel: '0-4-7-4-0-4-7-9-5-9-c-9-5-9-c-b-3-7-a-7-3-7-a-7-4-8-b-8-6-8-b-9-', bass: '0---0-0-5---5-5-3---3-3-4---4-4-', drum: 'k---h---s---h-h-', vol: 1.20 },         // không gian số: máy trò chơi 8 bit
+    { root: 262, scale: TOAN, beat: .19, lead: 'glass', mel: '0-2-4-6---5-3-1-4-6-8---7-5-3-7-5-3-1---2-4-6-8-6-4-2-', cut: 56, bass: '0-------------3-------------', bar: 7, drum: 'k--w-w-', pad: ['024', '135'], vol: 0.74 },   // đa vũ trụ: nhịp bảy lạ tai
+    { root: 392, scale: BAC, beat: .25, lead: 'bells', mel: '0---2-3-2---0---3---5-3-2-0-----5---7-8-7---5---8---a-8-7-5-----', bass: '0-------3-------2-------0-------', drum: 'k---------------t-------t---t-t-', pad: ['025', '358', '247', '025'], vol: 0.88 }    // tháp ánh sáng: giai điệu hang động trở lại, rực rỡ
   ];
-  let bus = null, nextNote = 0, count16 = 0, motif = [], song = -1;
-  function note(type, f, peak, dur, t) {
-    const o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.value = f;
-    e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(peak, t + .012); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(e); e.connect(bus); o.start(t); o.stop(t + dur + .02);
+  let bus = null, songBus = null, nextNote = 0, at16 = 0, song = -1;
+  function osc(type, f, peak, attack, dur, t, to = f, glide = 0) {
+    const o = ac.createOscillator(), e = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (glide) o.frequency.exponentialRampToValueAtTime(to, t + glide);
+    e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(peak, t + attack); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(e); o.start(t); o.stop(t + dur + .02); return [o, e];
   }
-  const degree = (S, d) => S.root * 2 ** ((S.scale[(d % 5 + 5) % 5] + 12 * Math.floor(d / 5)) / 12);
-  function compose(S, all) {
-    let d = 2 + Math.floor(Math.random() * 4);
-    for (let i = 0; i < 16; i++) { d = Math.max(0, Math.min(8, d + Math.floor(Math.random() * 5) - 2)); if (all || Math.random() < .3) motif[i] = i % 4 && Math.random() < S.rest ? -1 : d; }
+  const to = (node, dest) => node[1].connect(dest || songBus);
+  function soft(freq) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; f.connect(songBus); return f; }
+  function wash(type, f, q, peak, dur, t) {
+    const s = ac.createBufferSource(), b = ac.createBiquadFilter(), e = ac.createGain(); s.buffer = noise; b.type = type; b.frequency.value = f; b.Q.value = q;
+    e.gain.setValueAtTime(peak, t); e.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(b); b.connect(e); e.connect(songBus); s.start(t, Math.random() * .7); s.stop(t + dur + .01);
   }
-  function music(group) {                                  // gọi mỗi khung hình khi đang chơi, hẹn trước các nốt trong 0,3 giây tới
+  function vibrato(n, t, depth, rate) { const l = ac.createOscillator(), a = ac.createGain(); l.frequency.value = rate; a.gain.value = depth; l.connect(a); a.connect(n[0].frequency); l.start(t + .12); l.stop(t + 3); }
+  const LEADS = {                                          // (tần số, thời điểm, độ dài nốt)
+    bone(f, t, d) { const n = osc('sine', f, .24, .07, Math.max(.5, d * 1.1), t, f * .985, d); vibrato(n, t, f * .012, 5); to(n); wash('bandpass', f * 2, 3, .05, .16, t); },
+    flute(f, t, d) { const n = osc('sine', f * .97, .25, .06, Math.max(.6, d * 1.15), t, f, .07); vibrato(n, t, f * .009, 5.4); to(n); to(osc('triangle', f * 2, .035, .08, Math.max(.4, d), t)); wash('bandpass', f * 3, 2, .035, .12, t); },
+    zither(f, t) { to(osc('triangle', f * 1.035, .25, .003, 1, t, f, .05)); to(osc('sine', f * 2, .1, .003, .5, t)); to(osc('sine', f * 3, .06, .002, .22, t)); },
+    bamboo(f, t) { to(osc('sine', f, .32, .002, .3, t)); to(osc('sine', f * 4, .1, .001, .07, t)); wash('bandpass', 1800, 4, .12, .03, t); },
+    bronze(f, t) { for (const [m, v, d] of [[1, .2, 1.1], [1.52, .08, .8], [2.13, .07, .5], [2.9, .04, .3]]) to(osc('sine', f * m, v, .003, d, t)); },
+    accord(f, t, d) { const q = soft(1700); for (const m of [.997, 1.004]) to(osc('sawtooth', f * m, .085, .05, Math.max(.3, d * 1.05), t), q); },
+    guitar(f, t) { to(osc('triangle', f, .27, .003, .7, t)); to(osc('sine', f * 2, .09, .002, .3, t)); },
+    synth(f, t, d) { const q = soft(2100); for (const m of [1, 1.006]) to(osc('sawtooth', f * m, .085, .01, Math.max(.2, d * .9), t), q); },
+    epiano(f, t) { to(osc('sine', f, .25, .006, 1.4, t)); to(osc('sine', f * 2, .05, .004, .8, t)); to(osc('sine', f * 7, .02, .002, .12, t)); },
+    box(f, t) { to(osc('sine', f * 2, .17, .002, 1.1, t)); to(osc('sine', f * 5.4, .035, .001, .25, t)); },
+    harp(f, t) { to(osc('triangle', f, .22, .004, 1.3, t)); to(osc('sine', f * 2, .08, .003, .7, t)); },
+    glass(f, t) { to(osc('sine', f, .17, .05, 2.2, t)); to(osc('sine', f * 2.01, .06, .08, 1.6, t)); to(osc('sine', f * 3.02, .03, .03, .9, t)); },
+    chip(f, t, d) { to(osc('square', f, .075, .003, Math.max(.1, d * .8), t)); },
+    bells(f, t) { for (const [m, v, d] of [[1, .17, 1.8], [2, .09, 1.2], [2.76, .045, .7], [.5, .1, 1.6]]) to(osc('sine', f * m, v, .004, d, t)); }
+  };
+  const DRUMS = {
+    k: t => to(osc('sine', 130, .5, .002, .2, t, 50, .12)), s: t => { wash('bandpass', 1900, .8, .2, .11, t); to(osc('triangle', 210, .13, .002, .08, t)); }, h: t => wash('highpass', 7000, .7, .07, .04, t), c: t => { wash('bandpass', 1400, 1.4, .24, .09, t); wash('bandpass', 1400, 1.4, .16, .06, t + .018); },
+    t: t => to(osc('sine', 215, .42, .002, .2, t, 105, .1)), w: t => to(osc('sine', 940, .14, .001, .06, t, 820, .03)), g: t => { for (const [m, v, d] of [[1, .3, 2.2], [1.48, .12, 1.5], [2.1, .08, 1]]) to(osc('sine', 147 * m, v, .006, d, t)); }
+  };
+  const step36 = c => c === '-' || c === undefined ? -1 : parseInt(c, 36);
+  const pitch = (S, d) => S.root * 2 ** ((S.scale[d % S.scale.length] + 12 * Math.floor(d / S.scale.length)) / 12);
+  function music(index) {                                  // gọi mỗi khung hình khi đang chơi, hẹn trước các nốt trong 0,3 giây tới
     if (!ac || muted || ac.state !== 'running') return;
-    if (!bus) { bus = ac.createGain(); bus.gain.value = .3; bus.connect(out); }
-    const S = SONGS[group]; if (song !== group) { song = group; count16 = 0; compose(S, true); }
+    if (!bus) { bus = ac.createGain(); bus.gain.value = .42; bus.connect(out); }
+    const S = SONGS[index];
+    if (song !== index) {                                  // sang thời đại mới: bản cũ nhỏ dần trong nửa giây, bản mới vào từ đầu
+      const old = songBus, now = ac.currentTime; if (old) { old.gain.setTargetAtTime(0, now, .16); setTimeout(() => old.disconnect(), 3000); }
+      songBus = ac.createGain(); songBus.gain.value = S.vol; songBus.connect(bus); nextNote = now + (old ? .45 : .06); song = index; at16 = 0;
+    }
     if (nextNote < ac.currentTime) nextNote = ac.currentTime + .06;
+    const L = S.cut || S.mel.length, bar = S.bar || 8;
     while (nextNote < ac.currentTime + .3) {
-      const i = count16 % 16, bar = Math.floor(count16 / 16) % 4, shift = [0, 3, 1, 2][bar];
-      if (!i && count16 && !(count16 % 32)) compose(S, false);
-      if (motif[i] >= 0) { const f = degree(S, motif[i]); note(S.type, f, S.type === 'square' ? .07 : .2, S.dur, nextNote); if (S.type === 'sine') note('triangle', f * 2, .03, S.dur * .5, nextNote); }
-      if (i % 8 === 0) note('sine', degree(S, shift) / 2, .26, S.beat * 7, nextNote);
-      if (i % 8 === 4) note('sine', degree(S, shift + 2) / 2, .13, S.beat * 4, nextNote);
-      if (S.drum && i % S.drum === 0) note('sine', 74, .3, .16, nextNote);
-      count16++; nextNote += S.beat;
+      const i = at16 % L, pass = Math.floor(at16 / L) % 4, t = nextNote, d = step36(S.mel[i]);
+      if (d >= 0) {
+        let n = 1; while (n < 8 && S.mel[(i + n) % L] === '-') n++;
+        LEADS[S.lead](pitch(S, d), t, n * S.beat);
+        if (pass === 3 && i % 4 === 0) to(osc('sine', pitch(S, d + 2), .07, .01, Math.min(1, n * S.beat + .2), t));      // lượt thứ tư thêm bè phụ cho đỡ đều
+      }
+      const b = step36(S.bass[at16 % S.bass.length]); if (b >= 0) { const f = pitch(S, b) / 2; to(osc('triangle', f, .2, .006, Math.min(1.4, S.beat * 5), t)); to(osc('sine', f / 2, .2, .006, Math.min(1.4, S.beat * 5), t)); }
+      if (S.pad && at16 % (bar * 2) === 0) for (const c of S.pad[Math.floor(at16 / (bar * 2)) % S.pad.length]) to(osc('sine', pitch(S, step36(c)) / (S.root > 300 ? 2 : 1), .05, S.beat * 2, S.beat * bar * 2.2, t));
+      const hit = S.drum && DRUMS[S.drum[at16 % S.drum.length]]; if (hit) hit(t);
+      if (S.hat && at16 % 2 === 0) DRUMS.h(t);
+      if (S.beep && at16 % 16 === 10) to(osc('sine', 1568, .04, .005, .12, t));
+      at16++; nextNote += S.beat;
     }
   }
   const play = fn => (...a) => { if (ac && !muted) fn(...a); };
@@ -630,11 +689,13 @@ const sfx = (() => {
       tone('triangle', 1900, 700, .16, .07);
       hiss('bandpass', 2600, 420, 1.6, .42, .05, .42);
     }),
-    thud: play(() => {                                   // "cạch" chắc nịch
-      tone('sine', 165, 48, .85, .2);
-      tone('square', 430, 190, .13, .045);
-      hiss('lowpass', 2600, 300, .7, .5, .002, .09);
+    thud: play((group = 2) => {                           // tiếng đặt khối: cổ thì đục ấm, hiện đại đanh gọn, đỉnh cao vang sâu
+      if (group < 2) { tone('sine', 138, 44, .85, .24); tone('triangle', 240, 120, .2, .09); hiss('lowpass', 1100, 180, .7, .5, .003, .14); }
+      else if (group < 4) { tone('sine', 175, 55, .7, .16); tone('square', 620, 260, .1, .035); hiss('highpass', 2600, 4200, .8, .2, .001, .045); tone('sine', 2350, 2350, .05, .16); }
+      else { tone('sine', 120, 34, .9, .34); tone('triangle', 330, 165, .12, .2); hiss('lowpass', 2200, 200, .7, .4, .002, .12); }
     }),
+    ding: play(() => [1568, 2093].forEach((f, i) => { tone('sine', f, f, .22, .8, i * .1); tone('sine', f * 2.76, f * 2.76, .04, .3, i * .1); })),
+    plumb: play(() => { tone('sine', 880, 1320, .16, .16); tone('sine', 1760, 1760, .07, .3, .1); }),
     bell: play(combo => {                                // chuông tăng cao độ theo combo
       const k = Math.min(combo - 1, 14);
       const f = 523.25 * 2 ** ((PENTA[k % 5] + 12 * Math.floor(k / 5)) / 12);
@@ -679,6 +740,7 @@ let scene = 0;                       // cảnh nền hiện tại, chuyển mư�
 let wideNow = BW;                    // bề rộng nhà, chuyển mượt để biên độ lắc không giật
 let cine = null, lift = 0, atTop = false;      // cảnh kết ở đỉnh tháp; lift nâng cần cẩu ra khỏi khung hình
 let goldHour = 0, flock = null, slowMo = 0, thrillAt = -9;
+let marks = [], streak = { n: 0, f: 0 }, aims = AIMS, aimOn = false, dayK = 0, glints = [], shocks = [];      // cờ, chuỗi Perfect vừa đứt, thả rọi, giờ trong ngày
 let relief = 0, reliefNow = 0;       // mức giảm khó 1 → 0, và giá trị đang áp dụng (chuyển mượt)
 let slowT = 0, wide = 0, recoil = 0, aim = 2.5;
 const cam = { x: 0, y: 0 };          // y > 0: camera đã đi lên bao nhiêu
@@ -713,7 +775,7 @@ function spawn() {
 }
 
 function reset() {
-  resumed = won = atTop = false; cine = flock = null; lift = goldHour = slowMo = 0; thrillAt = -9; run = { shots: 0, windy: 0, clean: true }; lastSpecial = 0; slashes = []; banner = null;
+  resumed = won = atTop = false; cine = flock = null; lift = goldHour = slowMo = 0; thrillAt = -9; streak = { n: 0, f: 0 }; aims = AIMS; aimOn = false; dayK = 0; marks = []; glints = []; shocks = []; run = { shots: 0, windy: 0, clean: true }; lastSpecial = 0; slashes = []; banner = null;
   dayNo = today(); twist = daily ? twistOf(dayNo).id : ''; gameRng = daily ? seeded(dayNo * 7919) : () => Math.random();
   tower = []; lost = []; parts = []; floats = []; rings = [];
   floors = score = combo = seed = 0; lives = LIVES;
@@ -731,7 +793,7 @@ const r2 = v => Math.round(v * 100) / 100;
 function saveRun() {
   if (daily || trip || !floors || lives <= 0) return;
   store.set('run', JSON.stringify({
-    v: 1, era: ERA_SIZE, score, lives, combo, seed, last: lastSpecial, relief: r2(relief), wide, wobble: r2(wobble), windT: r2(windT), run,
+    v: 1, era: ERA_SIZE, score, lives, combo, seed, last: lastSpecial, relief: r2(relief), wide, wobble: r2(wobble), windT: r2(windT), run, aim: aims,
     t: tower.map(t => [r2(t.x), r2(t.wd), r2(t.a), r2(t.b), t.seed, r2(t.deck || 0), (t.balc ? 1 : 0) + (t.special === 'gold' ? 2 : 0)])
   }));
 }
@@ -750,6 +812,7 @@ function restoreRun(d) {
   tower = d.t.map(([x, wd, a, b, sd, deck, bits], i) => ({ x, wd, a, b, seed: sd, fl: i, era: kindOf(eraOf(i)), land: 9, snap: 0, joy: JOY, hype: 1, grow: 1, edge: 1, deckT: 9, special: bits & 2 ? 'gold' : '', ...(deck ? { deck } : {}), ...(bits & 1 ? { balc: true } : {}) }));
   floors = tower.length; score = d.score; lives = d.lives; combo = d.combo; seed = d.seed; lastSpecial = +d.last || 0; wide = d.wide; windT = d.windT;
   relief = reliefNow = Math.min(1, d.relief); wobble = swayAmp = Math.min(30, d.wobble); nEff = floors; hard = last8(); scene = eraOf(floors); wideNow = topW();
+  aims = Math.min(AIMS_MAX, count(d.aim)); dayK = clamp(floors % ERA_SIZE / 9, 0, 1);
   if (d.run) run = { shots: count(d.run.shots), windy: count(d.run.windy), clean: d.run.clean === true };
   stage = Math.min(STAGES, Math.floor(floors / STAGE)); layout();
   cam.x = craneX = tower[floors - 1].x; cam.y = Math.max(0, floors * BH - (groundSY - VH * .7));
@@ -787,7 +850,7 @@ function begin() {
   sfx.unlock();
   if (state === 'over') { if (time - overAt < .5) return; if (trip && won) setMode('trip'); if (atTop && !daily) dropRun(); reset(); }
   else if (state !== 'start') return;
-  state = 'play'; lineUp();
+  state = 'play'; lineUp(); setMarks();
   $('start').hidden = $('over').hidden = true; $('hud').hidden = false;
   if (document.activeElement) document.activeElement.blur();
   hud();
@@ -823,7 +886,9 @@ function drop() {
 /* =====================================================================
    VA CHẠM & XẾP KHỐI
    ===================================================================== */
+const breakCombo = () => { if (combo) streak = { n: combo, f: floors }; combo = 0; };
 function land(x) {
+  aimOn = false;                               // thả rọi chỉ dùng cho đúng lượt vừa rồi
   const sy = topY(), tx = topX(), first = floors === 0;
   const off = first ? 0 : x - tx, d = Math.abs(off), dir = Math.sign(off) || 1;
 
@@ -837,7 +902,7 @@ function land(x) {
   }
   if (!perfect && w - d < Math.max(10, w * MIN_TOUCH)) {     // chạm quá ít: đổ nghiêng
     Object.assign(block, { mode: 'topple', dir, arm: Math.max(3, d - half), ang: 0, w: .7, slide: 0, sv: 0, rot: 0, x, y: sy - BH / 2 });
-    combo = 0; hud(); sfx.creak(); dust(tx + dir * half, sy, 6);
+    breakCombo(); hud(); sfx.creak(); dust(tx + dir * half, sy, 6);
     return;
   }
 
@@ -861,10 +926,13 @@ function land(x) {
   block = null; floors++; spawnIn = .3; floats = [];
   relief = Math.max(0, relief - 1 / EASE_FLOORS);
   const cx = nf.x + sway(floors), cy = sy - BH / 2, room = nf.wd >= FOLK_ROOM;
-  sfx.thud();
+  sfx.thud(trait); feel(trait, cx, sy, nf.wd); if (!perfect) buzz(trait === 4 ? 14 : 8);
+  if (perfect) for (const i of [floors - 2, floors - 3]) { if (tower[i]) tower[i].clap = i === floors - 2 ? 0 : -.12; }
+  else if (cut > 5) { nf.fright = 0; nf.fdir = dir; }
   if (perfect) {
     combo++;
     const pts = (25 * combo * (twist === 'gold' ? 2 : 1) + (trait === 1 && combo > 1 ? TRAIT_COMBO * Math.min(combo, 5) : 0)) * gold * hour; score += pts;
+    if (combo % AIM_EVERY === 0 && aims < AIMS_MAX) aims++;
     wobble *= .55; flash = 1;
     buzz(18); sfx.bell(combo);
     if (room) { nf.joy = 0; sfx.yay(); sfx.bark(); }          // đủ chỗ thì cư dân và cún mới ra ăn mừng
@@ -872,7 +940,7 @@ function land(x) {
     floats.push({ x: cx, y: cy - 58, t: 0, big: true, text: nf.special === 'magnet' && d > limit ? 'HÚT KHỚP!' : combo > 1 ? `PERFECT ×${combo}` : 'PERFECT', sub: gold > 1 ? `Khối Vàng x3: +${nfmt(pts)}` : `+${nfmt(pts)}` });
     sparkle(cx, sy, 22 + Math.min(combo, 8) * 4, nf.wd / 2);
   } else {
-    combo = 0; score += 10 * gold * hour;
+    breakCombo(); score += 10 * gold * hour;
     if (!first) wobble = Math.min(30, wobble * .93 + d * .16);
     floats.push({ x: cx, y: cy - 50, t: 0, text: gold > 1 ? `Khối Vàng x3: +${30 * hour}` : `+${10 * hour}` });
     // Thót tim: chỉ còn bám được mép mỏng, hoặc suýt mất mạng cuối. Hai lần cách nhau ít nhất 4 tầng.
@@ -897,7 +965,7 @@ function land(x) {
     if (longer) sfx.creak();
     if (fresh) { eraT = 0; sfx.era(); const q = hook(); sparkle(q.hx, q.hy - 18, 22, 26); }     // dây cáp đổi kiểu trong chùm sáng
   } else if (floors % ERA_SIZE === 5) midEvent(nf, cx, cy);
-  hud(); saveRun();
+  passMarks(); hud(); saveRun();
 }
 
 /* Nới một tầng rộng ra (có hoạt ảnh nở), mặt tiền lộ thêm về hai phía rồi mới kéo giãn */
@@ -908,7 +976,7 @@ function widen(t, to) {
 }
 
 function loseLife(x, y) {
-  lives--; run.clean = false; combo = 0; spawnIn = .6; shake = 1;
+  lives--; run.clean = false; breakCombo(); spawnIn = .6; shake = 1;
   let rebuilt = false;
   if (lives > 0) {                                       // còn mạng thì nới tay: tháp bớt lắc, nóc quá hẹp được đắp rộng thêm
     relief = 1; wobble *= .5;
@@ -1000,6 +1068,11 @@ function step(dt) {
   swayPhase += 1.75 * dt;
   swayAmp += (wobble - swayAmp) * ease(2.5, dt);
   nEff += (floors - nEff) * ease(5, dt);
+  dayK += (clamp((floors - eraStart(eraAt(floors))) / 9, 0, 1) - dayK) * ease(.6, dt);
+  for (const m of marks) m.t += dt;
+  for (const q of glints) q.t += dt; for (const q of shocks) q.t += dt;
+  if (glints.length) glints = glints.filter(q => q.t < .32); if (shocks.length) shocks = shocks.filter(q => q.t < .55);
+  for (let i = Math.max(0, floors - 6); i < floors; i++) { const t = tower[i]; if (t.clap < 2) t.clap += dt; if (t.fright < 2) t.fright += dt; }
 
   // Gió đổi hướng chậm để người chơi kịp đọc
   windT += dt;
@@ -1339,6 +1412,7 @@ function tripOver() {
 function showOver(title, record, bestText) {
   $('copyMsg').textContent = ''; $('copyBox').hidden = true;
   $('oScore').textContent = nfmt(score); $('oFloors').textContent = floors; $('oEra').textContent = ERAS[eraAt(Math.max(0, floors - 1))][1];
+  $('quip').textContent = atTop || won ? '' : quip(!!record);
   $('oBest').textContent = record ? '' : bestText; $('record').textContent = record || ''; $('record').hidden = !record;
   $('again').textContent = trip && won ? 'Đi chuyến khác' : 'Chơi lại'; $('dare').hidden = trip; $('rename').textContent = trip ? 'Về màn đầu' : 'Đổi tên';
   $('climb').hidden = !atTop; $('again').className = atTop ? 'btn2' : 'btn'; const tt = titleOf(meta.title); $('myTitle').textContent = tt; $('myTitle').hidden = !tt;
@@ -1499,7 +1573,7 @@ function drawSky(alt, sky, night) {
     g.drawImage(CLOUD[c.k], x, y - h / 2, w, h);
   }
   g.globalAlpha = 1;
-  drawScenery(alt);
+  drawScenery(alt); drawWeather(night);
 }
 
 /* ---------- Phong cảnh theo thời đại ----------
@@ -2352,7 +2426,7 @@ function line(w, col, ...pts) {
 function drawFlags() {
   const x = mastX() - 20, low = VH - groundSY - cam.y + 30, used = new Set();
   for (let i = rivals.length - 1; i >= 0; i--) {
-    const e = rivals[i], y = -e.f * BH; if (y < jibY() + 70 || y > low || used.has(e.f)) continue;
+    const e = rivals[i], y = -e.f * BH; if (marks.some(m => m.name === e.n) || y < jibY() + 70 || y > low || used.has(e.f)) continue;
     used.add(e.f);
     g.font = `800 13px ${getFont}`; const w = Math.min(86, g.measureText(e.n).width + 16), wave = Math.sin(time * 3 + i) * 2.5;
     rect('#fff8ea', x - 2, y - 24, 3, 26);
@@ -2579,8 +2653,8 @@ function render(skipBack) {
   if (zoom > 1) { g.translate(VW / 2, VH * .7); g.scale(zoom, zoom); g.translate(-VW / 2, -VH * .7); }
   const k = calm ? 0 : shake * shake * 9;
   g.translate(VW / 2 - cam.x + Math.sin(time * 71) * k, groundSY + cam.y + Math.cos(time * 83) * k);
-  drawGround(night); drawMast(night); drawFlags(); drawTower(night); drawCrown(); drawJoy();
-  drawWideZone(); drawCrane(night); drawGun(night);
+  drawGround(night); drawMast(night); drawFlags(); drawTower(night); drawFeel(); drawMarks(); drawCrown(); drawJoy();
+  drawWideZone(); drawAim(); drawCrane(night); drawGun(night);
   for (const b of lost) drawLoose(b, night);
   if (block) drawLoose(block, night);
   if (block && block.mode === 'hang' && goldHour > 0) drawHour(block);
@@ -2956,28 +3030,40 @@ const TOOLS = {
   12: s => ov('#c9743a', s * 6, -9, 2.8, 3.2), 2: s => { poly('#d8392f', s * 4, -11, s * 9, -12, s * 10, -4, s * 5, -5); }, 3: thing('#7a1f34', 5, 6.4, '#fff3dc'), 13: s => { bowl('#ffffff', s * 6, -10, 2.6); }, 14: s => { ln('#c98a4a', 1.2, s * 5, -13, s * 7, -3); poly('#e8c26a', s * 5, -3, s * 9, -3, s * 10, 0, s * 4, 0); }, 4: thing('#23262f', 3, 5, '#6fd0f5'),
   15: s => { poly('#ffd36b', s * 6 - 1.8, -12, s * 6 + 1.8, -12, s * 6 + 1.3, -7, s * 6 - 1.3, -7); ln('#e8503a', .8, s * 6, -12, s * 7, -15); }, 5: thing('#c6d0dc', 7, 5, '#5fd0ff'), 16: s => { rr('#4f9ab8', s * 6 - 2.4, -10, 4.8, 4.4, 1); ln('#4f9ab8', 1.2, s * 8, -8, s * 11, -11); }, 17: s => { bowl('#ffffff', s * 6, -10, 2.4); }
 };
-function tiny(kind, k, x, y, t, face, walk) {
+function tiny(kind, k, x, y, t, face, walk, pose = 0) {      // pose: 1 vỗ tay ngước lên, 2 giật mình
   const [shirt, pants, hair, hat] = FOLK[kind][k], step2 = walk ? Math.sin(t * 9) * 2 : 0, bob = walk ? Math.abs(Math.sin(t * 9)) * .8 : Math.sin(t * 2.4 + k) * .4, skin = '#f2c49b';
   g.save(); g.translate(x, y - bob);
   if (kind === 6) {                                        // robot
-    rect('#8577cf', -3, -4, 2, 4); rect('#8577cf', 1, -4, 2, 4); rr(k ? '#ff8ae0' : '#d8d2f5', -4.6, -12, 9.2, 8.6, 2); rr('#e8e4ff', -4, -19, 8, 6.4, 2); rect('#0c0a20', -3, -17.6, 6, 3); dot('#28e0ff', -1.4, -16.1, .9); dot('#28e0ff', 1.6, -16.1, .9); ln('#8577cf', 1, 0, -19, 0, -21.4); dot(Math.sin(t * 6) > 0 ? '#ff3fc0' : '#5a4d9e', 0, -22, 1.2); ln('#8577cf', 1.7, face * 4.4, -10, face * 8, -11 + Math.sin(t * 5) * 3); g.restore(); return;
+    rect('#8577cf', -3, -4, 2, 4); rect('#8577cf', 1, -4, 2, 4); rr(k ? '#ff8ae0' : '#d8d2f5', -4.6, -12, 9.2, 8.6, 2); rr('#e8e4ff', -4, -19, 8, 6.4, 2); rect('#0c0a20', -3, -17.6, 6, 3); dot('#28e0ff', -1.4, -16.1, .9); dot('#28e0ff', 1.6, -16.1, .9); ln('#8577cf', 1, 0, -19, 0, -21.4); dot(Math.sin(t * 6) > 0 ? '#ff3fc0' : '#5a4d9e', 0, -22, 1.2); ln('#8577cf', 1.7, face * 4.4, -10, face * 8, (pose ? -17 : -11) + Math.sin(t * 5) * 3); if (pose) ln('#8577cf', 1.7, -face * 4.4, -10, -face * 8, -17 + Math.sin(t * 5 + 1) * 3); g.restore(); return;
   }
   const suit = hat === 'phi', glow = hat === 'sang';
   if (glow) halo(k ? GLOW_PINK : GLOW_CYAN, 0, -10, 34, .55);
   ln(pants, 2.4, -1.6, -5.4, -1.6 - step2, 0); ln(pants, 2.4, 1.6, -5.4, 1.6 + step2, 0);
   if (k && !suit) poly(shirt, -2.8, -13, 2.8, -13, 4.6, -4, -4.6, -4); else rr(shirt, -3.6, -13.4, 7.2, 8.6, 2);
-  ln(shirt, 2, -face * 3, -11.6, -face * 4.6, -6.4 + step2 * .4); ln(shirt, 2, face * 3, -11.6, face * 5.4, walk ? -7 - step2 * .4 : -9 + Math.sin(t * 3 + k) * 1);
+  if (pose === 1) { const c = 1.2 + Math.abs(Math.sin(t * 11)) * 3.4; ln(shirt, 2, -3, -11.6, -5.6, -14, -c, -21); ln(shirt, 2, 3, -11.6, 5.6, -14, c, -21); }
+  else if (pose === 2) { ln(shirt, 2, -3, -11.6, -7, -17.5); ln(shirt, 2, 3, -11.6, 7, -17.5); }
+  else ln(shirt, 2, -face * 3, -11.6, -face * 4.6, -6.4 + step2 * .4); if (!pose) ln(shirt, 2, face * 3, -11.6, face * 5.4, walk ? -7 - step2 * .4 : -9 + Math.sin(t * 3 + k) * 1);
   if (k && !suit) ov(hair, 0, -15.6, 4.6, 5);
   if (suit) { dot('#f4f7fc', 0, -17, 5.2); dot('#8fdcff', 0, -17, 4); dot(skin, 0, -16.6, 3); } else { dot(skin, 0, -16.6, 3.9); g.fillStyle = hair; g.beginPath(); g.arc(0, -17.2, 4.1, Math.PI, 0); g.fill(); }
-  dot('#2a1c16', face * 1 - 1.2, -16.2, .6); dot('#2a1c16', face * 1 + 1.3, -16.2, .6);
+  const eye = pose === 1 ? -17 : -16.2, er = pose === 2 ? .95 : .6; dot('#2a1c16', face * 1 - 1.2, eye, er); dot('#2a1c16', face * 1 + 1.3, eye, er); if (pose === 2) dot('#7a2f2a', face, -14.2, .9);
   if (hat === 'non') poly('#ecd9a0', -7, -18, 0, -24, 7, -18); else if (hat === 'luoi' || hat === 'coi') { g.fillStyle = hat === 'coi' ? '#5f7f4c' : '#e5503f'; g.beginPath(); g.arc(0, -17.8, 4.4, Math.PI, 0); g.fill(); rect(g.fillStyle, face > 0 ? 0 : -6.4, -18.6, 6.4, 1.3); } else if (hat === 'phot') { rect('#3a4152', -5.6, -19.6, 11.2, 1.4); rect('#3a4152', -3.2, -23, 6.4, 4); } else if (hat === 'mien') poly('#f2c94a', -4, -19.4, -5, -23, -2, -21, 0, -24.4, 2, -21, 5, -23, 4, -19.4); else if (hat === 'long') { for (let i = -1; i < 2; i++) ln(i ? '#b5281e' : '#fff6dc', 1.5, i * 2, -20, i * 4, -25.4); } else if (hat === 'khan' || hat === 'dong' || hat === 'dongDo') { ov(hat === 'dong' ? '#1f3f78' : hat === 'khan' ? '#c9563f' : '#e8b93f', 0, -19.8, 4.8, 1.8); } else if (hat === 'hoa') { for (let i = -1; i < 2; i++) dot(i ? '#ff8ab8' : '#ffd36b', i * 3, -20.4 + Math.abs(i), 1.4); } else if (hat === 'kinh') rect('#ff5ac8', -3.6, -17.6, 7.2, 2); else if (glow) { g.strokeStyle = '#fff6b0'; g.lineWidth = 1.1; g.beginPath(); g.ellipse(0, -22.6, 3.6, 1.3, 0, 0, 7); g.stroke(); }
-  if (k === 0 && TOOLS[kind]) TOOLS[kind](face);
+  if (k === 0 && !pose && TOOLS[kind]) TOOLS[kind](face);
   g.restore();
 }
 function drawPeople(b, w) {
   const t = time + b.seed * 3.7, kind = b.era, tight = w < BW * TIGHT, room = w / 2 - 13 - (b.balc ? 12 : 0);
   if (w < 15) return;
   const n = w < 26 ? 1 : b.seed % 3 === 1 && !tight ? 1 : 2, floaty = kind === 7;
+  const clap = b.clap >= 0 && b.clap < 1.7, fright = b.fright < 1.3;
+  if (clap || fright) {                                    // Perfect ở trên: ngước lên vỗ tay. Bị cắt: giật mình ra mép nhìn theo
+    for (let k = 0; k < n; k++) {
+      const u = fright ? b.fright : b.clap, go = ramp(u, 0, .25), d = b.fdir, x0 = tight ? (n > 1 ? k * 9 - 4.5 : 0) : (k ? .4 : -.4) * room, x = fright ? lerp(x0, d * Math.max(0, room + 4 - k * 11), go) : x0, hop = calm ? 0 : fright ? Math.sin(clamp(u / .25, 0, 1) * Math.PI) * 6 : Math.abs(Math.sin(u * 7 + k)) * 2;
+      tiny(kind, k, x, -5 - hop, t, fright ? d : k ? -1 : 1, false, fright ? 2 : 1);
+      if (fright) { if (u < .9 && !k) { rr('#ffffff', x - 1.4, -44, 2.8, 8, 1); dot('#ffffff', x, -33.6, 1.6); } }
+      else { const q = u / 1.7; cheer((b.seed + k) % 3, x + Math.sin(u * 4 + k) * 3, -31 - q * 17, 3.4, Math.sin(q * Math.PI)); }
+    }
+    return;
+  }
   for (let k = 0; k < n; k++) {
     if (tight) { tiny(kind, k, (n > 1 ? k * 9 - 4.5 : 0) + Math.sin(t * 22 + k) * .5, -5, t, k ? -1 : 1, false); continue; }    // co cụm, run rẩy
     const p = t * (.32 + k * .09) + k * 2.4, s = Math.sin(p), walk = Math.abs(Math.cos(p)) > .35 && b.mode !== 'hang', x = (k ? .35 : -.35) * room + s * room * .5, face = Math.cos(p) > 0 ? 1 : -1;
@@ -3133,6 +3219,108 @@ async function savePoster() {
   } catch { $('posterMsg').textContent = 'Chưa tải được. Bạn nhấn giữ hoặc bấm chuột phải vào ảnh để lưu.'; }
 }
 
+/* =====================================================================
+   PHẦN 6: cờ trên tháp, cư dân phản ứng, thời tiết, câu nhận xét, thả rọi, cảm giác đặt khối
+   ===================================================================== */
+/* --- 6A. Cờ kỷ lục cũ và cờ người thách, cắm bên trái tháp ở đúng tầng --- */
+function setMarks() {
+  marks = []; if (trip) return;
+  const mine = daily ? myBest() : null, old = daily ? (mine ? mine.f : 0) : best.floors, put = (f, name, col) => marks.push({ f, name, col, t: 9, x: null, passed: floors > f, up: marks.some(m => Math.abs(m.f - f) < 1) ? 30 : 0 });
+  if (old >= 3) put(old, 'Kỷ lục', '#e09a12');
+  if (facing() && duel.f >= 2) put(duel.f, duel.n, '#c8352a');
+}
+function passMarks() {
+  for (const m of marks) if (!m.passed && floors > m.f) {
+    m.passed = true; m.t = 0; sfx.ding(); buzz([15, 30, 15]);
+    toast(m.name === 'Kỷ lục' ? 'Vượt kỷ lục cũ:' : `Cao hơn ${m.name}:`, `đã qua tầng ${m.f}`);
+    const x = m.x === null ? topX() - 90 : m.x; for (let i = 0; i < (quality ? 9 : 16); i++) add({ x: x - 24, y: -m.f * BH + 10, vx: rand(-150, 60), vy: rand(-300, -120), g: 380, drag: 1.4, life: rand(.8, 1.4), size: rand(4, 7), kind: 'paper', col: ['#ffd34d', '#ff5c6c', '#5fd07a', '#ffffff'][i % 4], vr: rand(-8, 8) });
+  }
+}
+function drawMarks() {
+  if (cine || state === 'start') return;
+  const high = jibY() + 90, low = VH - groundSY - cam.y + 40;
+  for (const m of marks) {
+    const y = -m.f * BH + 30 - m.up; if (y < high || y > low) continue;
+    const on = floors >= m.f, t = on ? tower[m.f - 1] : null, goal = on ? t.x + sway(m.f) - t.wd / 2 : topX() - topW() / 2 - 26;
+    m.x = m.x === null ? goal : m.x + (goal - m.x) * .16;
+    const party = m.t < 2.4, w = clamp(m.w || (m.w = (g.font = `800 12px ${getFont}`, g.measureText(m.name).width + 18)), 44, 88), amp = party ? 6 : 2.2, sp = party ? 11 : 3, a = Math.sin(time * sp) * amp, b = Math.sin(time * sp - 1.4) * amp, x = m.x;
+    g.save(); if (!on) g.globalAlpha = .82;
+    if (!on) {                                             // chưa xây tới: cờ treo dưới quả bóng nhỏ, kèm vạch mờ chỉ độ cao
+      g.setLineDash([5, 7]); line(1.4, 'rgba(255,255,255,.5)', [x + 4, y - 4, x + topW() + 44, y - 4]); g.setLineDash([]);
+      line(1, 'rgba(40,40,60,.6)', [x, y - 30, x, y - 44]); ov(m.col, x, y - 55, 9, 11); ov('rgba(255,255,255,.45)', x - 3, y - 59, 2.4, 3.6);
+    }
+    rect('#fff8ea', x - 1.5, y - 30, 3, 34); if (on) rect('#5a4a3a', x - 1, y - 2, 8, 3);
+    g.fillStyle = m.passed ? '#2f8f55' : m.col; g.beginPath(); g.moveTo(x - 1, y - 30); g.quadraticCurveTo(x - w * .5, y - 30 + a, x - w, y - 29 + b); g.lineTo(x - w + 6, y - 20 + b); g.lineTo(x - w, y - 11 + b); g.quadraticCurveTo(x - w * .5, y - 11 + a, x - 1, y - 11); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `800 12px ${getFont}`; g.fillText(m.name, x - w / 2 + 1, y - 16 + a * .6, w - 14);
+    g.restore();
+  }
+}
+/* --- 6B. Biểu tượng nhỏ bay lên khi cư dân tầng dưới vỗ tay --- */
+function cheer(i, x, y, s, a) {
+  if (a <= 0) return; g.globalAlpha = a;
+  if (i === 0) { dot('#ff5c7c', x - s * .45, y, s * .55); dot('#ff5c7c', x + s * .45, y, s * .55); poly('#ff5c7c', x - s * .95, y + s * .2, x + s * .95, y + s * .2, x, y + s * 1.25); }
+  else if (i === 1) spark(x, y, s * 1.3, '#ffd34d');
+  else { ov('#ffffff', x - s * .4, y + s * .7, s * .55, s * .42); ln('#ffffff', 1.3, x + s * .1, y + s * .7, x + s * .1, y - s, x + s * .8, y - s * .6); }
+  g.globalAlpha = 1;
+}
+/* --- 6C. Thời tiết rất mờ ở hậu cảnh và sắc độ sáng, trưa, chiều trong mỗi thời đại --- */
+const SKYFX = { 2: 'petal', 3: 'petal', 13: 'drizzle', 15: 'fest', 7: 'dust', 19: 'dust', 20: 'dust' };
+function drawWeather(night) {
+  if (cine) return;
+  const base = Math.floor(scene + .004), f = scene - base, soft = x => .35 + .65 * clamp(Math.abs(x - VW / 2) / (VW * .32), 0, 1);     // nhạt hơn ở giữa, chỗ người chơi đang căn
+  const day = (1 - ramp(night, .15, .5)), am = Math.max(0, 1 - dayK / .4) * .17 * day, pm = Math.max(0, (dayK - .55) / .45) * .2 * day;
+  if (am > .005) rect(`rgba(255,190,170,${am})`, 0, 0, VW, VH); if (pm > .005) rect(`rgba(255,120,50,${pm})`, 0, 0, VW, VH);
+  if (calm) return;
+  const n = quality ? 9 : 16;
+  for (const [i, a] of [[base, 1 - f], [base + 1, f]]) {
+    const fx = a > .02 && ERAS[i] ? SKYFX[kindOf(i)] : ''; if (!fx) continue;
+    if (fx === 'drizzle') { g.lineWidth = 1; g.strokeStyle = '#dfe9f7'; for (let k = 0; k < n * 2; k++) { const x = mod(hash(k + 3) * VW - time * 6, VW), y = mod(hash(k + 40) * VH + time * (62 + hash(k) * 20), VH + 30) - 15; g.globalAlpha = .3 * a * soft(x); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 1.4, y + 11); g.stroke(); } }
+    else if (fx === 'petal') for (let k = 0; k < n; k++) { const x = mod(hash(k + 7) * VW + Math.sin(time * .5 + k) * 22 - time * 5, VW + 20) - 10, y = mod(hash(k + 60) * VH + time * (13 + hash(k) * 8), VH + 20) - 10; g.globalAlpha = .5 * a * soft(x); g.save(); g.translate(x, y); g.rotate(time * .6 + k); ov(['#ff7eb0', '#ff9ac8', '#e85a9a'][k % 3], 0, 0, 4.2, 2.4 + Math.sin(time + k)); g.restore(); }
+    else if (fx === 'fest') {
+      for (const [y0, sag, sh] of [[VH * .3, 34, 0], [VH * .39, 26, 1.7]]) { g.globalAlpha = .3 * a; g.strokeStyle = '#2b2350'; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k <= 24; k++) { const u = k / 24, y = y0 + Math.sin((u * 3 % 1) * Math.PI) * sag; k ? g.lineTo(u * VW, y) : g.moveTo(0, y); } g.stroke(); for (let k = 1; k < 24; k++) { const u = k / 24, x = u * VW; g.globalAlpha = a * soft(x) * (.4 + .2 * Math.sin(time * 1.3 + k * 1.9 + sh)); dot(['#ffd36b', '#ff8ab8', '#8fe0ff'][k % 3], x, y0 + Math.sin((u * 3 % 1) * Math.PI) * sag + 4, 2.6); } }
+      for (let k = 0; k < n * .7; k++) { const x = VW * hash(k + 11) + Math.sin(time * .35 + k * 2) * 26, y = VH * (.45 + hash(k + 30) * .45) + Math.cos(time * .3 + k) * 18; g.globalAlpha = a * soft(x) * Math.max(0, Math.sin(time * .9 + k * 1.7)) * .7; dot('#e8ff9a', x, y, 2); }
+    } else for (let k = 0; k < n; k++) { const x = mod(hash(k + 21) * VW + time * (2 + hash(k) * 3), VW), y = mod(hash(k + 80) * VH + time * 3, VH); g.globalAlpha = a * soft(x) * (.25 + .3 * Math.sin(time * .8 + k * 2) ** 2); spark(x, y, 2 + hash(k + 5) * 3, ['#ffffff', '#c8b8ff', '#9fe8ff'][k % 3]); }
+  }
+  g.globalAlpha = 1;
+}
+/* --- 6D. Câu nhận xét lúc hết ván, tùy cách thua --- */
+const QUIPS = {
+  early: ['Móng chưa khô mà thợ đã xỉu rồi!', 'Chưa kịp đổ bê tông đã đổ nhà.', 'Khởi công vui vẻ, nghiệm thu hơi sớm.', 'Thầy phong thủy bảo hướng này hơi xéo đó.'],
+  streak: ['Đang ngon trớn thì trớn đi mất!', 'Chuỗi Perfect đẹp thế mà đứt, tiếc đứt ruột!', 'Tay nghề thì có, chỉ là tim đập hơi nhanh.'],
+  near: ['Đỉnh ở ngay trước mặt, tức cái lồng ngực!', 'Còn chút xíu nữa là thắp đèn rồi!', 'Đỉnh tháp vẫn đợi, uống miếng nước rồi leo lại nhé.'],
+  record: ['Cao hơn chính mình hôm qua, đáng một ly trà đá!', 'Kỷ lục mới, gọi cả xóm ra xem đi!', 'Đỉnh vậy! Mai mốt nhớ giữ phong độ nha.'],
+  high: ['Cao cỡ này mà rớt thì cũng oai!', 'Hàng xóm dưới đất nhìn mỏi cả cổ.', 'Thợ này xin nghỉ phép là xứng đáng.'],
+  mid: ['Sai một ly, đi một tầng.', 'Nghỉ tay ăn miếng xôi rồi xây tiếp!', 'Cẩu không sai, chỉ là gió hơi duyên.', 'Nhà chưa xong nhưng tay nghề lên rồi đó.']
+};
+let lastQuip = '';
+function quip(record) {
+  const kind = !trip && floors > SUMMIT - ERA_SIZE && floors < SUMMIT ? 'near' : floors < 10 ? 'early' : streak.n >= 6 && floors - streak.f <= 2 ? 'streak' : record ? 'record' : floors >= 100 ? 'high' : 'mid';
+  const list = QUIPS[kind].filter(q => q !== lastQuip); return lastQuip = list[Math.floor(Math.random() * list.length)];
+}
+/* --- 6E. Thả rọi: đường gióng tâm cho đúng một lượt thả --- */
+function useAim() {
+  if (state !== 'play' || paused || aimOn || aims < 1 || (block && block.mode !== 'hang')) return;
+  aims--; aimOn = true; sfx.plumb(); saveRun();
+}
+function drawAim() {
+  if (!aimOn || !floors || !block || block.mode === 'topple') return;
+  const x = topX(), y = topY(), top = hook().hy + BH + 14;
+  g.save(); g.setLineDash([7, 6]); line(3.4, 'rgba(16,24,48,.4)', [x, y, x, top]); line(1.6, '#ffe27a', [x, y, x, top]); g.setLineDash([]);
+  poly('#ffd34d', x - 6, y - 12, x + 6, y - 12, x, y - 1); g.restore();
+  g.save(); g.translate(block.x, block.y); g.rotate(block.rot); poly('#ffd34d', -5, BH / 2 + 2, 5, BH / 2 + 2, 0, BH / 2 + 11); g.restore();      // dấu tâm của khối đang treo
+}
+/* --- 6F. Độ nặng khi đặt khối theo nhóm thời đại --- */
+function feel(group, cx, sy, w) {
+  if (group < 2) for (let i = 0; i < 8; i++) { const s = i % 2 ? 1 : -1; add({ x: cx + s * w / 2, y: sy - 3, vx: s * rand(60, 170), vy: rand(-26, -4), drag: 2.6, life: rand(.4, .75), size: rand(4, 8), kind: 'dust', col: '#c9a878' }); }
+  else if (group < 4) glints.push({ t: 0 });
+  else { shake = Math.max(shake, .42); shocks.push({ x: cx, y: sy, w, t: 0 }); }
+}
+function drawFeel() {
+  for (const q of shocks) { const k = q.t / .55, r = q.w / 2 + 130 * (1 - (1 - k) ** 2); g.strokeStyle = `rgba(255,255,255,${.55 * (1 - k)})`; g.lineWidth = 3 * (1 - k) + .6; g.beginPath(); g.ellipse(q.x, q.y, r, r * .2, 0, 0, 7); g.stroke(); }
+  const t = tower[floors - 1]; if (!t) return;
+  for (const q of glints) { const k = q.t / .32, w = t.wd, x = -w / 2 - 14 + (w + 28) * k; g.save(); g.translate(t.x + sway(floors), -floors * BH); g.beginPath(); g.rect(-w / 2, 0, w, BH); g.clip(); g.globalAlpha = .55 * Math.sin(k * Math.PI); poly('#ffffff', x, 0, x + 5, 0, x - 9, BH, x - 14, BH); poly('#ffffff', x + 9, 0, x + 11, 0, x - 3, BH, x - 5, BH); g.restore(); }
+}
+
 /* ---------- Vòng lặp: delta time, chia nhỏ bước vật lý ---------- */
 /* Theo dõi nhịp khung hình: chậm kéo dài thì hạ độ nét một nấc.
    Nếu hạ mà không nhanh hơn (máy tự khoá 30 khung/giây để tiết kiệm pin) thì trả lại như cũ. */
@@ -3151,16 +3339,16 @@ function prepare() {
 }
 let last = 0, tick = 0, windShown = null, buffKey = '';
 function showBuffs() {
-  const live = state === 'play', a = live ? Math.ceil(slowT) : 0, b = live ? wide : 0, key = a + '|' + b;
+  const live = state === 'play', a = live ? Math.ceil(slowT) : 0, b = live ? wide : 0, c = live ? aims : 0, d = live && aimOn, key = [a, b, c, d].join('|');
   if (key === buffKey) return;
-  buffKey = key;
+  buffKey = key; $('aim').hidden = !c && !d; $('aim').classList.toggle('on', d); $('aimN').textContent = d ? '✓' : c;
   $('buffSlow').hidden = !a; $('buffSlow').innerHTML = `<span><i>Lắc </i>chậm ${a}s</span>`;
   $('buffWide').hidden = !b; $('buffWide').innerHTML = `<span>Perfect<i> rộng</i> ×${b}</span>`;
 }
 function frame(now) {
   const ms = now - last, dt = clamp(ms / 1000, 0, .05); last = now; watchSpeed(ms); prepare();
   if (dt > 0 && !paused) { const q = slowMo > 0 ? dt * SLOWMO_RATE : dt, n = Math.ceil(q / STEP); for (let i = 0; i < n; i++) step(q / n); slowMo = Math.max(0, slowMo - dt); }
-  if ((state === 'play' && !paused) || state === 'summit') sfx.music(state === 'summit' ? 4 : eraGroup(eraAt(floors)));
+  if ((state === 'play' && !paused) || state === 'summit') sfx.music(state === 'summit' ? ERAS.length - 1 : eraAt(floors));
   render(touch && ++tick % 2 === 1); showBuffs();
   const show = state === 'play' && Math.abs(wind) > 6;
   if (show !== windShown) { windShown = show; $('wind').hidden = !show; }
@@ -3175,6 +3363,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target === $('name')) return;   // đang gõ tên thì không bắt phím
   if (e.code === 'KeyM' && !e.repeat) return toggleMute();
   if (e.code === 'KeyP' && !e.repeat) { if (paused) unpause(); else pause(); return; }
+  if (e.code === 'KeyR' && !e.repeat) { sfx.unlock(); useAim(); return; }
   if (e.code === 'KeyF' && !e.repeat) { sfx.unlock(); if (!paused) shoot(); return; }
   if (e.code !== 'Space') return;
   if (e.target instanceof HTMLButtonElement) return;    // nút đang được focus tự xử lý
@@ -3208,6 +3397,7 @@ $('goOn').addEventListener('click', unpause);
 $('pauseMute').addEventListener('click', () => toggleMute());
 $('again').addEventListener('click', begin);
 $('climb').addEventListener('click', climbOn);
+$('aim').addEventListener('click', () => { sfx.unlock(); useAim(); $('aim').blur(); });
 $('shot').addEventListener('click', openPoster);
 $('posterSave').addEventListener('click', savePoster);
 $('dare').addEventListener('click', dare);
