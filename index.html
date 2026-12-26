@@ -115,7 +115,7 @@
   .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; width: 100%; }
   #duoSetup label { display: block; margin: 12px 0 5px; font-weight: 800; text-align: left; } #duoSetup input { width: 100%; padding: 13px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 700 18px/1 var(--font); text-align: center; user-select: text; -webkit-user-select: text; }
   #duoErr { min-height: 22px; margin-top: 8px; color: #b3261e; font-weight: 700; } #duoSetup .btn, #duoSetup .btn2 { display: block; width: 100%; margin-top: 10px; } #duoSetup .note { margin: 10px 0 14px; } #duoSetup [hidden] { display: none; } #duoSetup .join { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #duoSetup .join .btn2 { margin: 0; padding: 0 6px; } #duoCode { letter-spacing: 3px; } #duoCode::placeholder { letter-spacing: 0; font-size: 15px; }
-  #netWait { text-align: center; } #netWait p { margin: 14px 0 0; font-weight: 700; } #netCode { display: block; font-size: 44px; line-height: 1.2; letter-spacing: 6px; user-select: text; -webkit-user-select: text; } #again:disabled { opacity: .6; } #netOnly a { color: inherit; font-weight: 800; }
+  #netWait { text-align: center; } #netWait p { margin: 14px 0 0; font-weight: 700; } #netWay { font-size: 14px; color: #5d5846; } #netCode { display: block; font-size: 44px; line-height: 1.2; letter-spacing: 6px; user-select: text; -webkit-user-select: text; } #again:disabled { opacity: .6; } #netOnly a { color: inherit; font-weight: 800; }
   #hud.duo .heart, #hud.duo #hearts { display: none; } #result small[hidden] { display: none; }
   #daily, #trip, #duo { font-size: 15px; width: 100%; background: rgba(16, 24, 48, .8); border-color: var(--crane); color: #fff; line-height: 1.25; padding: 8px 4px; }
   #daily small, #trip small, #duo small { display: block; font-size: 13px; font-weight: 600; color: #e6ecfa; }
@@ -322,6 +322,7 @@
         <p>Mã phòng</p><b id="netCode"></b>
         <button id="netCopy" class="btn" type="button">Sao chép link mời</button>
         <p id="netStatus" role="status"></p>
+        <p id="netWay"></p>
       </div>
     </div>
     <p id="netOnly" class="note" hidden>Chế độ hai máy cần kết nối ra ngoài nên chỉ chạy ở link chính của game: <a href="https://duydoan3.github.io/thap-tren-may/" target="_blank" rel="noopener">duydoan3.github.io/thap-tren-may</a></p>
@@ -909,7 +910,7 @@ let paused = false, resumeAt = -9;
 function pause() {
   if (state !== 'play' || paused) return;
   paused = true;
-  $('pauseInfo').textContent = `${trip ? `Tầng ${floors}/${TRIP_LEN}` : `Tầng ${floors}`}, ${nfmt(score)} điểm, còn ${lives} mạng`; if (duo) $('pauseInfo').textContent = `Tầng ${floors}, tới lượt ${turnName()}`;
+  $('pauseInfo').textContent = `${trip ? `Tầng ${floors}/${TRIP_LEN}` : `Tầng ${floors}`}, ${nfmt(score)} điểm, còn ${lives} mạng`; if (duo) $('pauseInfo').textContent = `Tầng ${floors}, tới lượt ${turnName()}${net ? net.live ? `. Đường nhanh, ${net.ms} ms` : '. Đường dự phòng' : ''}`;
   $('pauseNote').textContent = daily || trip || duo ? 'Về màn đầu sẽ mất ván này.' : !floors ? '' : resumed ? 'Về màn đầu thì ván được giữ lại để chơi tiếp.' : 'Về màn đầu thì ván được giữ lại để chơi tiếp, nhưng không còn được lên bảng xếp hạng.';
   $('pause').hidden = false; $('goOn').focus({ preventScroll: true });
 }
@@ -925,6 +926,7 @@ function drop() {
   block.mode = 'fall';
   block.vx = trial && trial.id === 'glide' ? clamp(block.vx * .8, -125, 125) : clamp(block.vx * .2, -40, 40);   // giữ lại chút quán tính ngang của con lắc
   block.vy = 50; cutT = 0;
+  if (net && net.live) liveSend('drop', { i: floors, o: +(floors ? block.x + block.vx * .5 - topX() : 0).toFixed(1) });      // báo trước để máy bạn thả cùng lúc
   sfx.cut();
 }
 
@@ -3502,7 +3504,8 @@ function drawTurn() {                                      // tên và màu củ
 /* ---------- Hai người hai máy ----------
    Cả hai máy dựng cùng một tháp từ cùng danh sách nước đi. Mỗi nước đi chỉ là độ lệch so với tâm tháp lúc khối chạm nóc,
    nên mạng chậm hay hai máy khác nhau vẫn ra kết quả y hệt. Google Sheet chỉ làm trạm chuyển tin, không lưu gì vào bảng điểm. */
-const NET_TIME = 15, PLAY_URL = 'https://duydoan3.github.io/thap-tren-may/';
+const NET_TIME = 15;
+const LIVE_URL = 'wss://thap-tren-may-dau.duydoan3.workers.dev';                                       // địa chỉ máy chủ Cloudflare, ví dụ wss://thap-tren-may-dau.ten-ban.workers.dev. Để trống thì chỉ dùng đường Google.
 let net = null;                                            // { code, me, st, out: nước chưa gửi được, bad: số lần lỗi mạng liên tiếp }
 const myTurn = () => !net || pair.turn === net.me;
 async function ask(body) {
@@ -3511,18 +3514,61 @@ async function ask(body) {
 }
 const roomErr = d => !d || !('room' in d) ? 'Máy chủ chưa có chế độ hai máy, chủ game cần cập nhật mã Google Sheet.' : { full: 'Phòng này đã đủ hai người.', gone: 'Không tìm thấy phòng, có thể đã hết hạn.', busy: 'Máy chủ đang bận, bạn thử lại nhé.', same: 'Tên này trùng với bạn cùng phòng, đổi tên khác nhé.' }[d.err] || '';
 const netSay = t => { $('duoErr').textContent = t; };
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
 async function enterRoom(code) {                           // code rỗng: tạo phòng mới
   const name = cleanName($('duoMe').value); if (!name) { netSay('Bạn nhập tên trước nhé'); $('duoMe').focus(); return; }
   if (code !== '' && !/^[A-Z0-9]{5}$/.test(code)) { netSay('Mã phòng gồm 5 chữ và số'); $('duoCode').focus(); return; }
   $('name').value = name; store.set('name', name); sfx.unlock(); netSay(code ? 'Đang vào phòng…' : 'Đang tạo phòng…');
   for (const b of ['netMake', 'netJoin']) $(b).disabled = true;
   try {
-    const d = await ask({ room: code || 'new', act: 'join', n: name, id: idOf(name) }), err = roomErr(d);
-    if (err) netSay(err); else { leaveRoom(); net = { code: d.room, me: d.me, st: null, out: null, bad: 0, name }; store.set('room', d.room); netSay(''); netState2(d); talk(net); }
+    let err = 'gone', live = null;
+    if (LIVE_URL) try { for (let i = 0; i < 3; i++) { live = await goLive({ code: code || newCode(), name, make: !code }); if (live !== 'taken') break; } } catch { live = null; }      // máy chủ nhanh không vào được thì dùng đường Google
+    if (live && live !== 'gone') err = live === 'ok' ? '' : roomErr({ room: '', err: live });
+    else { const d = await ask({ room: code || 'new', act: 'join', n: name, id: idOf(name) }); err = roomErr(d); if (!err) { leaveRoom(); net = { code: d.room, me: d.me, st: null, out: null, bad: 0, name }; netState2(d); talk(net); } }
+    if (!err) store.set('room', net.code); netSay(err);
   } catch { netSay('Chưa kết nối được, bạn kiểm tra mạng rồi thử lại.'); }
   for (const b of ['netMake', 'netJoin']) $(b).disabled = false;
 }
-function leaveRoom() { net = null; $('netWait').hidden = true; $('netForm').hidden = false; }
+/* ---------- Đường nhanh: WebSocket qua Cloudflare ----------
+   Trả về 'ok' hoặc mã lỗi; ném lỗi nếu không nối được. Đứt giữa chừng thì tự nối lại và gửi lại nước chưa được nhận. */
+function goLive(q) {
+  return new Promise((done, fail) => {
+    const me = { code: q.code, me: 0, st: null, out: null, bad: 0, name: q.name, live: true, ws: null, ms: 0, fall: null, phAt: 0, tries: 0 }; let settled = false;
+    const quit = setTimeout(() => { if (!settled) { settled = true; me.dead = true; if (me.ws) me.ws.close(); fail(new Error('timeout')); } }, 7000);
+    const open = () => {
+      const ws = me.ws = new WebSocket(`${LIVE_URL}/r/${q.code}`); let beat = 0, pinged = 0;
+      const ping = () => { if (ws.readyState === 1) { pinged = performance.now(); ws.send('ping'); } };
+      ws.onopen = () => { ws.send(JSON.stringify({ t: 'join', n: q.name, id: idOf(q.name), ...(q.make ? { make: 1 } : {}) })); ping(); beat = setInterval(ping, 15000); };
+      ws.onmessage = ev => {
+        if (me.dead || ws !== me.ws) return;
+        if (ev.data === 'pong') { me.ms = Math.round(performance.now() - pinged); netInfo(); return; }
+        let d; try { d = JSON.parse(ev.data); } catch { return; }
+        if (d.t === 'err') { me.dead = true; clearTimeout(quit); if (!settled) { settled = true; done(d.err); } else if (net === me) netGone(); return; }
+        if (d.t === 'ph') { if (net === me && !myTurn() && state === 'play') nudgeSwing(me, d); return; }
+        if (d.t === 'drop') { me.fall = d; return; }
+        if (d.t !== 'st') return;
+        if (!settled) { settled = true; clearTimeout(quit); leaveRoom(); net = me; done('ok'); }
+        if (net !== me) return;
+        me.bad = me.tries = 0; const o = me.out;
+        if (o && (o.act === 'move' ? d.round !== o.data.round || d.moves.length > o.data.i : d.round !== o.data.round)) me.out = null;
+        netState2(d); if (me.out && !me.resent) { me.resent = true; liveSend(me.out.act, me.out.data); }      // vừa nối lại mà nước đi chưa tới nơi
+      };
+      ws.onclose = () => {
+        clearInterval(beat); if (me.dead || ws !== me.ws) return;
+        if (!settled) { settled = true; me.dead = true; clearTimeout(quit); fail(new Error('closed')); return; }
+        if (net !== me) return;
+        me.bad = 2; me.resent = false; hud(); setTimeout(() => { if (net === me && !me.dead) open(); }, Math.min(8000, 500 * 2 ** me.tries++));
+      };
+    };
+    try { open(); } catch (e) { settled = true; clearTimeout(quit); fail(e); }
+  });
+}
+function liveSend(t, data) { if (net && net.live && net.ws.readyState === 1) net.ws.send(JSON.stringify({ t, ...data })); }
+function nudgeSwing(me, d) {                               // cẩu trên máy đang xem bám theo nhịp thật của người đang thả
+  const gap = mod(d.p + d.w * me.ms / 2000 - phase + Math.PI, Math.PI * 2) - Math.PI; phase += Math.abs(gap) > 1.2 ? gap : gap * .5;
+}
+const netInfo = () => { if (net && !$('netWait').hidden) $('netWay').textContent = net.live ? `Đường nhanh${net.ms ? `, ${net.ms} ms` : ''}` : 'Đường dự phòng, chậm khoảng 2 đến 3 giây'; };
+function leaveRoom() { if (net && net.live) { net.dead = true; try { net.ws.close(); } catch { /* đã đóng */ } } net = null; $('netWait').hidden = true; $('netForm').hidden = false; }
 const inviteLink = () => `${HOME}#pk-${net.code}`;
 /* Vòng liên lạc: gửi nước vừa đi, hoặc hỏi xem bạn đã đi chưa. Hỏi dày khi đang đợi, thưa khi tới lượt mình. */
 async function talk(me) {
@@ -3539,17 +3585,17 @@ async function talk(me) {
     await new Promise(done => { me.wake = done; setTimeout(done, wait); });
   }
 }
-function netSend(act, data = {}) { if (!net) return; net.out = { act, data }; if (net.wake) net.wake(); }
+function netSend(act, data = {}) { if (!net) return; net.out = { act, data }; if (net.live) { net.resent = true; liveSend(act, data); } else if (net.wake) net.wake(); }
 function netGone() { toast('Phòng đã hết hạn.', 'Tạo phòng mới để đấu tiếp nhé.'); if (duo) goHome(); else { leaveRoom(); netSay('Phòng đã hết hạn.'); } }
 function netState2(d) {                                    // nhận trạng thái phòng từ máy chủ
   const before = net.st; net.st = d; net.code = d.room; net.me = d.me;
-  if (d.n.length < 2) { $('netForm').hidden = true; $('netWait').hidden = false; $('netCode').textContent = d.room; $('netStatus').textContent = 'Đang chờ bạn của bạn vào phòng…'; return; }
+  if (d.n.length < 2) { $('netForm').hidden = true; $('netWait').hidden = false; $('netCode').textContent = d.room; $('netStatus').textContent = 'Đang chờ bạn của bạn vào phòng…'; netInfo(); return; }
   if (!duo || !before || d.round !== before.round) netRound(d);
   hud(); if (state === 'over') netOverNote();
 }
 function netRound(d) {
   const keep = net; duo = true; backTo = null; closePanels(); $('netWait').hidden = true; $('netForm').hidden = false; paused = false;
-  pair = { n: d.n, wins: [...d.wins], perfect: [0, 0], turn: d.first, first: d.first }; setMode('duo'); net = keep; eraBase = d.base; reset(); state = 'start'; player = net.name; begin();
+  pair = { n: d.n, wins: [...d.wins], perfect: [0, 0], turn: d.first, first: d.first }; setMode('duo'); net = keep; net.fall = null; eraBase = d.base; reset(); state = 'start'; player = net.name; begin();
   if (d.moves.length > 1 || d.over) replayAll(d.moves.slice(0, d.over ? -1 : undefined));                                                  // vào lại giữa ván: dựng tháp ngay tới hiện tại
 }
 function replayAll(moves) {
@@ -3561,11 +3607,21 @@ function replayAll(moves) {
 /* Máy đang xem: đợi cẩu vung tới gần chỗ bạn đã thả rồi cho khối rơi đúng độ lệch ấy */
 function netWatch(b) {
   if (!net || !net.st) return;
-  const m = net.st.moves[floors]; if (m === undefined || b.age < .5) return;
-  b.seen = b.seen || time; if (Math.abs(b.x - topX() - m) > 12 && time - b.seen < 1.5) return;
-  b.mode = 'fall'; b.goal = m; b.from = b.x; b.top0 = b.y; b.vx = 0; b.vy = 50; cutT = 0; sfx.cut();
+  const m = net.st.moves[floors], f = net.live && !myTurn() && net.fall && net.fall.i === floors ? net.fall : null;
+  if (f && b.age >= .25) { b.goal = m; b.guess = f.o; }    // đường nhanh: rơi ngay khi người kia bấm thả, số chính xác tới sau
+  else {
+    if (net.live && myTurn() && m === undefined && time - net.phAt > .4) { net.phAt = time; liveSend('ph', { p: +(phase % (Math.PI * 2)).toFixed(3), w: +omega.toFixed(3) }); }
+    if (m === undefined || b.age < .5) return;
+    b.seen = b.seen || time; if (Math.abs(b.x - topX() - m) > 12 && time - b.seen < (net.live ? .3 : 1.5)) return;
+    b.goal = m;
+  }
+  b.mode = 'fall'; b.mirror = true; b.from = b.x; b.top0 = b.y; b.vx = 0; b.vy = 50; cutT = 0; sfx.cut();
 }
-function netGlide(b) { if (b.goal === undefined || b.from === undefined) return; b.vx = 0; b.x = lerp(b.from, topX() + b.goal, ramp((b.y - b.top0) / (topY() - BH / 2 - b.top0), 0, 1)); }
+function netGlide(b) {
+  if (!b.mirror) return; if (b.goal === undefined && net) b.goal = net.st.moves[floors];
+  const end = topY() - BH / 2, k = ramp((b.y - b.top0) / (end - b.top0), 0, 1); b.vx = 0; b.x = lerp(b.from, topX() + (b.goal === undefined ? b.guess : b.goal), k);
+  if (b.goal === undefined && b.y > end - 5) { b.y = end - 5; b.vy = 0; }                  // chạm nóc mà chưa có số chính xác thì đợi một nhịp
+}
 function netLand(x) {                                      // chốt độ lệch: máy mình làm tròn rồi gửi, máy bạn dùng đúng số nhận được
   if (!net) return x; if (block.goal !== undefined) return topX() + block.goal;
   const d = floors ? Math.round((x - topX()) * 100) / 100 : 0, lose = floors > 0 && block.wd - Math.abs(d) < Math.max(10, block.wd * MIN_TOUCH);
