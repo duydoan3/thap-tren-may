@@ -276,7 +276,7 @@
   <div id="duel" hidden></div>
   <form id="form" novalidate>
     <label for="name">Tên người chơi</label>
-    <input id="name" type="text" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Nhập tên của bạn" aria-describedby="nameErr">
+    <input id="name" type="text" maxlength="30" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Nhập tên của bạn" aria-describedby="nameErr">
     <div id="nameErr" aria-live="polite"></div>
     <p id="pub" hidden>Tên và điểm cao nhất của bạn sẽ hiện trên bảng xếp hạng chung.</p>
     <button id="resume" class="btn" type="submit" hidden><span id="resumeText"></span><small id="resumeInfo"></small></button>
@@ -340,7 +340,7 @@
     <div class="tabs"><button id="tabTwo" type="button">Hai máy</button><button id="tabOne" type="button">Chung một máy</button></div>
     <div id="netBox" hidden>
       <div id="netForm">
-        <label for="duoMe">Tên của bạn</label><input id="duoMe" type="text" maxlength="16" autocomplete="off" spellcheck="false">
+        <label for="duoMe">Tên của bạn</label><input id="duoMe" type="text" maxlength="30" autocomplete="off" spellcheck="false">
         <button id="netMake" class="btn" type="button">Tạo phòng mời bạn</button>
         <label for="duoCode">Hoặc nhập mã phòng của bạn mình</label>
         <div class="join"><input id="duoCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VD: K7M2P"><button id="netJoin" class="btn2" type="button">Vào phòng</button></div>
@@ -354,8 +354,8 @@
     </div>
     <p id="netOnly" class="note" hidden>Chế độ hai máy cần kết nối ra ngoài nên chỉ chạy ở link chính của game: <a href="https://duydoan3.github.io/thap-tren-may/" target="_blank" rel="noopener">duydoan3.github.io/thap-tren-may</a></p>
     <form id="duoForm" novalidate>
-      <label for="duoA">Người thứ nhất</label><input id="duoA" type="text" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="next">
-      <label for="duoB">Người thứ hai</label><input id="duoB" type="text" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="go">
+      <label for="duoA">Người thứ nhất</label><input id="duoA" type="text" maxlength="30" autocomplete="off" spellcheck="false" enterkeyhint="next">
+      <label for="duoB">Người thứ hai</label><input id="duoB" type="text" maxlength="30" autocomplete="off" spellcheck="false" enterkeyhint="go">
       <button id="duoGo" class="btn" type="submit">Bắt đầu đấu</button>
     </form>
     <div id="duoErr" aria-live="polite"></div>
@@ -934,7 +934,9 @@ function setMode(mode) {
 }
 
 let player = '';
-const cleanName = v => v.replace(/\s+/g, ' ').trim().slice(0, 16);
+const NAME_MAX = 30;                                       // phải khớp với mã Google Sheet và máy chủ đấu
+const cleanName = v => v.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).replace(/[\ud800-\udbff]$/, '').trim();
+const short = (n, k = 20) => { const q = [...n]; return q.length > k ? q.slice(0, k).join('').trim() + '…' : n; };      // chỉ rút gọn lúc hiển thị, tên lưu vẫn đủ
 function join(mode = '') {                                 // nhập tên xong mới vào chơi; tên chỉ lưu trên máy này
   const name = cleanName($('name').value);
   if (!name) { $('nameErr').textContent = 'Bạn nhập tên trước nhé'; $('name').focus(); return; }
@@ -956,7 +958,7 @@ function begin() {
   if (document.activeElement) document.activeElement.blur();
   hud();
   banner = { name: resumed ? `Chơi tiếp, tầng ${floors}` : ERAS[eraBase][1], sub: MEMORIES[eraAt(floors)], note: TRAITS[eraGroup(eraAt(floors))], t: 0 };
-  if (duo) { banner.sub = `${turnName()} thả trước. Ai làm ${timber ? 'tháp sập' : 'đổ'} thì thua!`; if (timber) banner.name = 'Đấu Tháp Cân Bằng'; banner.note = `Mỗi lượt có ${net ? NET_TIME : DUO_TIME} giây`; }
+  if (duo) { banner.sub = `${short(turnName())} thả trước. Ai làm ${timber ? 'tháp sập' : 'đổ'} thì thua!`; if (timber) banner.name = 'Đấu Tháp Cân Bằng'; banner.note = `Mỗi lượt có ${net ? NET_TIME : DUO_TIME} giây`; }
   if (timber && !duo) banner = { name: 'Tháp Cân Bằng', sub: 'Không cắt phần thừa, hãy giữ tháp thăng bằng', note: 'Tháp nghiêng bên nào, thả bù bên kia', t: 0 }; if (timber) toast(NATURE_TEXT[kindOf(eraBase)].replace(/:.*/, ':'), /:/.test(NATURE_TEXT[kindOf(eraBase)]) ? NATURE_TEXT[kindOf(eraBase)].replace(/.*?: /, '') : '');
   if (surv) banner = { name: SURV_NAME[surv], ...{ flood: { sub: 'Xây nhanh hơn nước, Perfect đẩy nước lùi', note: `${ERAS[eraBase][1]}: ${fluidOf(eraBase).n}` }, decay: { sub: 'Tầng dưới cùng vỡ dần, xây bù cho kịp', note: WRECK[kindOf(eraBase)][0] }, night: { sub: 'Ban ngày xây nhanh, ban đêm giữ nóc nhà', note: `Đêm xuống ở tầng ${NIGHT_FROM}` }, solo: { sub: 'Trượt một lần là hết, chắc tay nhé', note: 'Cứ 5 tầng được chọn một thẻ' } }[surv], t: 0 };
   if (meta.gift && !resumed && !duo && !timber && !surv) { wide += meta.gift; toast('Quà nhiệm vụ:', `${meta.gift} tầng đầu dễ Perfect hơn`); meta.gift = 0; saveMeta(); }
@@ -967,7 +969,7 @@ let paused = false, resumeAt = -9;
 function pause() {
   if (state !== 'play' || paused || picking) return;
   paused = true;
-  $('pauseInfo').textContent = `${trip ? `Tầng ${floors}/${TRIP_LEN}` : `Tầng ${floors}`}, ${nfmt(score)} điểm, còn ${lives} mạng`; if (surv) $('pauseInfo').textContent = `${SURV_NAME[surv]}: tầng ${floors}, ${nfmt(score)} điểm${perkText()}`; if (duo) $('pauseInfo').textContent = `Tầng ${floors}, tới lượt ${turnName()}${net ? net.live ? `. Đường nhanh, ${net.ms} ms` : '. Đường dự phòng' : ''}`;
+  $('pauseInfo').textContent = `${trip ? `Tầng ${floors}/${TRIP_LEN}` : `Tầng ${floors}`}, ${nfmt(score)} điểm, còn ${lives} mạng`; if (surv) $('pauseInfo').textContent = `${SURV_NAME[surv]}: tầng ${floors}, ${nfmt(score)} điểm${perkText()}`; if (duo) $('pauseInfo').textContent = `Tầng ${floors}, tới lượt ${short(turnName())}${net ? net.live ? `. Đường nhanh, ${net.ms} ms` : '. Đường dự phòng' : ''}`;
   $('pauseNote').textContent = trip || duo || timber || surv ? 'Về màn đầu sẽ mất ván này.' : !floors ? '' : resumed ? 'Về màn đầu thì ván được giữ lại để chơi tiếp.' : 'Về màn đầu thì ván được giữ lại để chơi tiếp, nhưng không còn được lên bảng xếp hạng.';
   $('pause').hidden = false; $('goOn').focus({ preventScroll: true });
 }
@@ -1316,7 +1318,7 @@ function addScore(n, sc, f, via, m = 'td') {
 }
 const encodeName = n => [...new TextEncoder().encode(n)].map(b => b.toString(16).padStart(2, '0')).join('');
 function decodeName(h) {
-  if (!/^(?:[0-9a-f]{2}){1,64}$/.test(h || '')) return '';
+  if (!/^(?:[0-9a-f]{2}){1,128}$/.test(h || '')) return '';
   try { return cleanName(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(h.match(/../g), x => parseInt(x, 16)))); } catch { return ''; }
 }
 function readGroup(part, max) {
@@ -1339,7 +1341,7 @@ function readDuel() {
   if (!group.length) return;
   for (const e of group) { const mine = $('name').value && keyOf(e.n) === keyOf(cleanName($('name').value)); if (mine && ONLINE) continue; addScore(e.n, e.s, e.f, !mine); }
   duel = { ...group[0] };
-  say(`${duel.n}${rank ? `, ${rank},` : ''} thách bạn vượt ${nfmt(duel.s)} điểm, ${duel.f} tầng!`);
+  say(`${short(duel.n)}${rank ? `, ${rank},` : ''} thách bạn vượt ${nfmt(duel.s)} điểm, ${duel.f} tầng!`);
 }
 /* Về từ trang bảng chung: #bc-<điểm>-<tầng>-<tên>…, tối đa 10 người */
 function readShared() {
@@ -1448,29 +1450,29 @@ function chase() {
   let beat = null;
   for (const e of rivals) if (!e.passed && score > e.s) { e.passed = true; beat = e; }
   if (beat && state === 'play') {
-    floats.push({ x: cam.x, y: topY() - (floats.length > 1 ? 255 : 160), t: -.8, big: true, text: `Vượt ${beat.n}!`, sub: `Đang hạng ${1 + rivals.filter(e => !e.passed).length}` });
+    floats.push({ x: cam.x, y: topY() - (floats.length > 1 ? 255 : 160), t: -.8, big: true, text: `Vượt ${short(beat.n, 13)}!`, sub: `Đang hạng ${1 + rivals.filter(e => !e.passed).length}` });
     sfx.era(); buzz([20, 30, 20]); badge('beat');
   }
   const next = rivals.find(e => !e.passed);
-  $('eraChase').textContent = next ? `Đuổi ${next.n}: còn ${nfmt(next.s - score + 1)}` : rivals.length ? 'Đang dẫn đầu' : '';
+  $('eraChase').textContent = next ? `Đuổi ${short(next.n, 16)}: còn ${nfmt(next.s - score + 1)}` : rivals.length ? 'Đang dẫn đầu' : '';
 }
 const facing = () => duel && playing() === 'td' && keyOf(duel.n) !== keyOf(player);
 function showRank() {
   const list = view(), i = list.findIndex(e => e.me), up = list[i - 1], out = [];
   if (resumed) out.push('Ván chơi tiếp chỉ tính kỷ lục của bạn, không lên bảng xếp hạng.');
-  else if (facing()) out.push(score > duel.s ? `Bạn đã thắng lời thách của ${duel.n}!` : `Còn ${nfmt(duel.s - score + 1)} điểm nữa là thắng ${duel.n}.`);
-  if (!resumed && i > 0 && (!facing() || keyOf(duel.n) !== keyOf(up.n))) out.push(`Còn ${nfmt(up.s - list[i].s + 1)} điểm nữa là vượt ${up.n}.`);
+  else if (facing()) out.push(score > duel.s ? `Bạn đã thắng lời thách của ${short(duel.n)}!` : `Còn ${nfmt(duel.s - score + 1)} điểm nữa là thắng ${short(duel.n)}.`);
+  if (!resumed && i > 0 && (!facing() || keyOf(duel.n) !== keyOf(up.n))) out.push(`Còn ${nfmt(up.s - list[i].s + 1)} điểm nữa là vượt ${short(up.n)}.`);
   $('rank').textContent = out.filter(Boolean).join(' '); $('rank').hidden = !out.length;
   // bảng rút gọn: 3 người đứng đầu, cộng người ngay trên và chính bạn
   const box = $('mini'); box.textContent = '';
   if (list.length > 1) list.forEach((e, k) => { if (k < 3 || k === i || k === i - 1) box.append(row(e, e.rank - 1, k === i)); });
   showSend(resumed ? null : list[i], false);
-  $('dare').textContent = facing() ? `Gửi điểm lại cho ${duel.n}` : 'Thách bạn bè';
+  $('dare').textContent = facing() ? `Gửi điểm lại cho ${short(duel.n)}` : 'Thách bạn bè';
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 function row(e, i, me, kind = playing()) {
   const li = el('li', me ? 'me' : '', ''), mid = el('div', '', '');
-  mid.append(el('b', '', e.n), el('small', '', `${e.f} tầng${kind === 'td' || kind === 'xg' ? `, ${ERAS[eraOf(e.f - 1)][1]}` : ''}`));
+  mid.append(el('b', '', short(e.n)), el('small', '', `${e.f} tầng${kind === 'td' || kind === 'xg' ? `, ${ERAS[eraOf(e.f - 1)][1]}` : ''}`));
   li.append(el('span', 'pos', i + 1), mid, el('strong', '', nfmt(e.s))); return li;
 }
 const FILL = {
@@ -1520,7 +1522,7 @@ function tripOver() {
   store.set('trip', JSON.stringify(tripBest));
   progress('game', 1, 0); saveMeta();
   addScore(player, score, Math.max(1, floors), false, 'dn'); showRank();
-  showOver(won ? `${player} về đích rồi!` : `${player} hết mạng rồi!`, record && 'Kỷ lục Du hành ngắn', `Kỷ lục Du hành ngắn: ${nfmt(tripBest.s)} điểm`);
+  showOver(won ? `${short(player)} về đích rồi!` : `${short(player)} hết mạng rồi!`, record && 'Kỷ lục Du hành ngắn', `Kỷ lục Du hành ngắn: ${nfmt(tripBest.s)} điểm`);
   $('oLine').textContent = won ? `Bạn đã đi qua ${names[0]}, ${names[1]} và ${names[2]}.` : `Còn ${TRIP_LEN - floors} tầng nữa là về đích.`; $('oLine').hidden = false; sync();
   if (won) sfx.bell(6); else sfx.over();
 }
@@ -1549,7 +1551,7 @@ function gameOver(win = false) {                           // win: vừa thắp 
   if (!resumed) addScore(player, score, f, false);
   if (!win) progress('game', 1, 0);
   saveMeta(); showRank();
-  showOver(win ? `${player} đã thắp sáng đỉnh tháp!` : `${player} hết mạng rồi!`, record && 'Kỷ lục mới', `Cao nhất: ${nfmt(hs)} điểm, ${hf} tầng`);
+  showOver(win ? `${short(player)} đã thắp sáng đỉnh tháp!` : `${short(player)} hết mạng rồi!`, record && 'Kỷ lục mới', `Cao nhất: ${nfmt(hs)} điểm, ${hf} tầng`);
   sync();
   if (win) { sfx.bell(8); $('climb').focus({ preventScroll: true }); } else sfx.over();
 }
@@ -1563,7 +1565,7 @@ function hud() {
   $('eraName').textContent = ERAS[era][1];
   $('eraNext').textContent = next ? `Đổi sau ${eraStart(era + 1) - floors} tầng` : won ? 'Đã về đích' : trip ? `Về đích sau ${TRIP_LEN - floors} tầng` : floors < SUMMIT ? `Tới đỉnh: còn ${SUMMIT - floors} tầng` : 'Vô tận';
   if (surv) { survHud(); return; }
-  if (duo) $('eraChase').textContent = net ? netLine() : `Lượt: ${turnName()}`; else { chase(); if (timber && !rivals.length && logBest.f) $('eraChase').textContent = `Kỷ lục: tầng ${logBest.f}`; }
+  if (duo) $('eraChase').textContent = net ? netLine() : `Lượt: ${short(turnName(), 16)}`; else { chase(); if (timber && !rivals.length && logBest.f) $('eraChase').textContent = `Kỷ lục: tầng ${logBest.f}`; }
   $('hearts').setAttribute('aria-label', `Còn ${lives} mạng`);
 }
 
@@ -2601,10 +2603,10 @@ function drawFlags() {
   for (let i = rivals.length - 1; i >= 0; i--) {
     const e = rivals[i], y = -upAt(e.f); if (marks.some(m => m.name === e.n) || y < jibY() + 70 || y > low || used.has(e.f)) continue;
     used.add(e.f);
-    g.font = `800 13px ${getFont}`; const w = Math.min(86, g.measureText(e.n).width + 16), wave = Math.sin(time * 3 + i) * 2.5;
+    g.font = `800 13px ${getFont}`; const w = Math.min(86, g.measureText(short(e.n, 13)).width + 16), wave = Math.sin(time * 3 + i) * 2.5;
     rect('#fff8ea', x - 2, y - 24, 3, 26);
     g.fillStyle = floors >= e.f ? '#2f8f55' : '#c8352a'; g.beginPath(); g.moveTo(x - 2, y - 24); g.quadraticCurveTo(x - w / 2, y - 24 + wave, x - w, y - 24); g.lineTo(x - w + 6, y - 14); g.lineTo(x - w, y - 4); g.quadraticCurveTo(x - w / 2, y - 4 + wave, x - 2, y - 4); g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(e.n, x - w / 2 + 2, y - 9.5 + wave * .5, w - 14);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(short(e.n, 13), x - w / 2 + 2, y - 9.5 + wave * .5, w - 14);
   }
 }
 
@@ -3454,7 +3456,7 @@ function stepLogs(dt) {
 function logsOver() {
   const f = Math.max(floors, logTop), record = score > logBest.s || f > logBest.f; logBest.s = Math.max(logBest.s, score); logBest.f = Math.max(logBest.f, f); store.set('timber', JSON.stringify(logBest));
   addScore(player, score, Math.max(1, f), false, 'xg'); progress('game', 1, 0); saveMeta(); showRank();
-  floors = f; showOver(`${player} hết mạng rồi!`, record && 'Kỷ lục Tháp Cân Bằng mới', `Kỷ lục Tháp Cân Bằng: ${nfmt(logBest.s)} điểm, tầng ${logBest.f}`); floors = tower.length; sync(); sfx.over();
+  floors = f; showOver(`${short(player)} hết mạng rồi!`, record && 'Kỷ lục Tháp Cân Bằng mới', `Kỷ lục Tháp Cân Bằng: ${nfmt(logBest.s)} điểm, tầng ${logBest.f}`); floors = tower.length; sync(); sfx.over();
 }
 /* ---------- Biến cố theo thời đại ----------
    Mỗi thời đại một lần, ở tầng thứ 5 của nó: báo trước vài giây, rồi tháp phải đứng vững qua OMEN_DROPS khối. Chỉ làm khó lúc canh thả, không tự làm sập tháp.
@@ -3964,7 +3966,7 @@ function drawRecap() {
   g.restore();
   const say = (text, x, yy, size, col, al = 'center', weight = 900) => { g.font = `${weight} ${size}px ${getFont}`; g.textAlign = al; g.lineJoin = 'round'; g.lineWidth = size * .22; g.strokeStyle = 'rgba(16,24,48,.85)'; g.strokeText(text, x, yy); g.fillStyle = col; g.fillText(text, x, yy); };
   if (out < 1) for (let e = L[0].e; e <= L[n - 1].e; e++) { const j = Math.max(0, L.findIndex(t => t.e === e)); if (j > i) break; const yy = baseY - L[j].up * z - 14; if (yy < 150 || yy > VH + 20) continue; g.globalAlpha = 1 - out; const xx = X + 100 * z + 22; ln('rgba(255,255,255,.8)', 2, xx - 16, yy - 5, xx - 4, yy - 5); say(ERAS[e][1], xx, yy, Math.min(16, (VW - xx - 8) / ERAS[e][1].length * 1.75), '#ffffff', 'left', 800); g.globalAlpha = 1; }
-  say(`Tầng ${out > 0 ? n : Math.min(n, i + 1)}`, VW / 2, 74, 44, '#ffd34d'); say(out > .3 ? `Hành trình của ${player}`.slice(0, 40) : ERAS[L[i].e][1], VW / 2, 104, 18, '#ffffff', 'center', 800);
+  say(`Tầng ${out > 0 ? n : Math.min(n, i + 1)}`, VW / 2, 74, 44, '#ffd34d'); say(out > .3 ? `Hành trình của ${short(player)}`.slice(0, 40) : ERAS[L[i].e][1], VW / 2, 104, 18, '#ffffff', 'center', 800);
   if (L[i].e !== r.said) { r.said = L[i].e; sfx.bell(Math.min(8, 1 + L[i].e % 8)); }
   if (r.t > .5) { g.globalAlpha = .85; say('Chạm để bỏ qua', VW / 2, VH - 26, 13, '#ffffff', 'center', 700); g.globalAlpha = 1; }
 }
@@ -4058,10 +4060,10 @@ function drawPoster() {
     x.globalAlpha = 1; for (const [a, b, r] of [[-20, 760, 1.5], [900, 740, 1.2], [20, 1500, 1.2]]) puff(night > .3 ? rgb(mix(sky[1], [255, 255, 255], .2)) : '#ffffff', a + 60, b, r * 1.4);
      rect('rgba(14,20,44,.42)', 0, 0, PW, 640);
     const text = (t, X, Y, size, col, weight = 900, max = PW - 120, align = 'center') => { x.textAlign = align; x.font = `${weight} ${size}px ${getFont}`; const w = x.measureText(t).width; if (w > max) x.font = `${weight} ${size * max / w}px ${getFont}`; x.fillStyle = col; x.fillText(t, X, Y); };
-    text(surv ? `Sinh tồn: ${SURV_NAME[surv]}` : timber ? 'Tháp Cân Bằng' : 'Tháp Trên Mây', PW / 2, 100, 50, '#ffd34d'); text(player, PW / 2, 208, 92, '#ffffff'); const tt = titleOf(meta.title); if (tt) text(tt, PW / 2, 268, 42, '#ffe9a8', 700);
+    text(surv ? `Sinh tồn: ${SURV_NAME[surv]}` : timber ? 'Tháp Cân Bằng' : 'Tháp Trên Mây', PW / 2, 100, 50, '#ffd34d'); text(short(player), PW / 2, 208, 92, '#ffffff'); const tt = titleOf(meta.title); if (tt) text(tt, PW / 2, 268, 42, '#ffe9a8', 700);
     text(`${nfmt(f)} tầng`, PW / 2, 432, 158, '#ffffff'); text(`${nfmt(score)} điểm, tới ${ERAS[top][1]}`, PW / 2, 506, 44, '#ffffff', 700);
     const vs = !trip && !resumed && facing(), topF = Math.max(surv ? survBest[surv].f : timber ? logBest.f : best.floors, f);
-    text(vs ? (score > duel.s ? `Vượt ${duel.n} ${nfmt(score - duel.s)} điểm!` : `Còn ${nfmt(duel.s - score + 1)} điểm nữa là vượt ${duel.n}`) : trip ? (won ? `Về đích Du hành ngắn ${TRIP_LEN} tầng` : 'Du hành ngắn') : `Cao nhất từng xây: ${nfmt(topF)} tầng`, PW / 2, 580, 38, '#ffd34d', 800);
+    text(vs ? (score > duel.s ? `Vượt ${short(duel.n)} ${nfmt(score - duel.s)} điểm!` : `Còn ${nfmt(duel.s - score + 1)} điểm nữa là vượt ${short(duel.n)}`) : trip ? (won ? `Về đích Du hành ngắn ${TRIP_LEN} tầng` : 'Du hành ngắn') : `Cao nhất từng xây: ${nfmt(topF)} tầng`, PW / 2, 580, 38, '#ffd34d', 800);
     // tháp thu nhỏ: tối đa 6 tầng thật, trải đều từ gốc tới đỉnh
     const S = 2.62, n = Math.min(6, tower.length), base = 1790, X = 350;
     rect('rgba(14,20,44,.5)', 0, base, PW, PH - base); if (timber && logPic.length) posterLogs(text); else rr('#b9b3a6', X - 230, base, 460, 20, 8);
@@ -4116,7 +4118,7 @@ function setMarks() {
 function passMarks() {
   for (const m of marks) if (!m.passed && floors > m.f) {
     m.passed = true; m.t = 0; sfx.ding(); buzz([15, 30, 15]);
-    toast(m.name === 'Kỷ lục' ? 'Vượt kỷ lục cũ:' : `Cao hơn ${m.name}:`, `đã qua tầng ${m.f}`);
+    toast(m.name === 'Kỷ lục' ? 'Vượt kỷ lục cũ:' : `Cao hơn ${short(m.name)}:`, `đã qua tầng ${m.f}`);
     const x = m.x === null ? topX() - 90 : m.x; for (let i = 0; i < (quality ? 9 : 16); i++) add({ x: x - 24, y: -upAt(m.f) + 10, vx: rand(-150, 60), vy: rand(-300, -120), g: 380, drag: 1.4, life: rand(.8, 1.4), size: rand(4, 7), kind: 'paper', col: ['#ffd34d', '#ff5c6c', '#5fd07a', '#ffffff'][i % 4], vr: rand(-8, 8) });
   }
 }
@@ -4127,7 +4129,7 @@ function drawMarks() {
     const y = -upAt(m.f) + 30 - m.up; if (y < high || y > low) continue;
     const on = floors >= m.f, t = on ? tower[m.f - 1] : null, goal = on ? t.x + sway(m.f) - t.wd / 2 : topX() - topW() / 2 - 26;
     m.x = m.x === null ? goal : m.x + (goal - m.x) * .16;
-    const party = m.t < 2.4, w = clamp(m.w || (m.w = (g.font = `800 12px ${getFont}`, g.measureText(m.name).width + 18)), 44, 88), amp = party ? 6 : 2.2, sp = party ? 11 : 3, a = Math.sin(time * sp) * amp, b = Math.sin(time * sp - 1.4) * amp, x = m.x;
+    const party = m.t < 2.4, w = clamp(m.w || (m.w = (g.font = `800 12px ${getFont}`, g.measureText(short(m.name, 13)).width + 18)), 44, 88), amp = party ? 6 : 2.2, sp = party ? 11 : 3, a = Math.sin(time * sp) * amp, b = Math.sin(time * sp - 1.4) * amp, x = m.x;
     g.save(); if (!on) g.globalAlpha = .82;
     if (!on) {                                             // chưa xây tới: cờ treo dưới quả bóng nhỏ, kèm vạch mờ chỉ độ cao
       g.setLineDash([5, 7]); line(1.4, 'rgba(255,255,255,.5)', [x + 4, y - 4, x + topW() + 44, y - 4]); g.setLineDash([]);
@@ -4135,7 +4137,7 @@ function drawMarks() {
     }
     rect('#fff8ea', x - 1.5, y - 30, 3, 34); if (on) rect('#5a4a3a', x - 1, y - 2, 8, 3);
     g.fillStyle = m.passed ? '#2f8f55' : m.col; g.beginPath(); g.moveTo(x - 1, y - 30); g.quadraticCurveTo(x - w * .5, y - 30 + a, x - w, y - 29 + b); g.lineTo(x - w + 6, y - 20 + b); g.lineTo(x - w, y - 11 + b); g.quadraticCurveTo(x - w * .5, y - 11 + a, x - 1, y - 11); g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `800 12px ${getFont}`; g.fillText(m.name, x - w / 2 + 1, y - 16 + a * .6, w - 14);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `800 12px ${getFont}`; g.fillText(short(m.name, 13), x - w / 2 + 1, y - 16 + a * .6, w - 14);
     g.restore();
   }
 }
@@ -4520,7 +4522,7 @@ function survOver() {
   const b = survBest[surv], record = score > b.s || floors > b.f, name = SURV_NAME[surv]; b.s = Math.max(b.s, score); b.f = Math.max(b.f, floors); store.set('surv', JSON.stringify(survBest));
   addScore(player, score, Math.max(1, floors), false, SURV_BOARD[surv]); progress('game', 1, 0); saveMeta(); showRank();
   const w = flood.waves, info = `${surv === 'solo' ? 'Hết mạng duy nhất' : surv === 'flood' ? w ? `Vượt ${w} đợt lũ` : 'Chưa qua đợt lũ nào' : surv === 'decay' ? w ? `Trụ được ${w} chặng` : 'Chưa trụ được chặng nào' : w ? `Sống sót ${w} đêm` : 'Chưa qua đêm đầu tiên'}${perkText()}.`;
-  showOver(surv === 'flood' ? `${player} bị ngập mất rồi!` : surv === 'decay' ? `Tháp của ${player} vỡ hết rồi!` : surv === 'night' ? `${player} thua lũ quái rồi!` : `${player} dừng ở tầng ${floors}!`, record && `Kỷ lục ${name} mới`, `Kỷ lục ${name}: tầng ${b.f}, ${nfmt(b.s)} điểm`); $('oLine').textContent = info; $('oLine').hidden = false; sync(); sfx.over();
+  showOver(surv === 'flood' ? `${short(player)} bị ngập mất rồi!` : surv === 'decay' ? `Tháp của ${short(player)} vỡ hết rồi!` : surv === 'night' ? `${short(player)} thua lũ quái rồi!` : `${short(player)} dừng ở tầng ${floors}!`, record && `Kỷ lục ${name} mới`, `Kỷ lục ${name}: tầng ${b.f}, ${nfmt(b.s)} điểm`); $('oLine').textContent = info; $('oLine').hidden = false; sync(); sfx.over();
 }
 function survHud() {
   const k = floors % ERA_SIZE, b = survBest[surv].f;
@@ -4635,9 +4637,9 @@ function readSet(v) { if (v === undefined) return; v = Math.round(v > SWAP / 2 ?
 function newRound() { pair.turn = pair.first; pair.perfect = [0, 0]; pair.run = [0, 0]; pair.prank = null; if (Math.max(...pair.set) >= SET_WIN) pair.set = [0, 0]; }
 function duoOver() {
   const lose = pair.turn, win = 1 - lose, p = pair.perfect; pair.wins[win]++; pair.set[win]++; pair.first = lose; const champ = pair.set[win] >= SET_WIN; if (net) store.set('set', JSON.stringify({ c: net.code, r: net.st.round + 1, s: pair.set })); show2 = { t: 0, win, champ }; if (net) { net.set = pair.set; net.setR = net.st.round; }
-  $('rank').textContent = `${pair.n[lose]} làm ${timber ? 'sập' : 'đổ'} ở tầng ${timber ? Math.max(logTop, floors + 1) : floors + 1}. ${timber ? 'Đúng tâm' : 'Perfect'}: ${pair.n[0]} ${p[0]}, ${pair.n[1]} ${p[1]}.`; $('rank').hidden = false; $('mini').textContent = ''; showSend(null, false);
+  $('rank').textContent = `${short(pair.n[lose])} làm ${timber ? 'sập' : 'đổ'} ở tầng ${timber ? Math.max(logTop, floors + 1) : floors + 1}. ${timber ? 'Đúng tâm' : 'Perfect'}: ${short(pair.n[0])} ${p[0]}, ${short(pair.n[1])} ${p[1]}.`; $('rank').hidden = false; $('mini').textContent = ''; showSend(null, false);
   if (timber) floors = Math.max(floors, logTop);      // sau khi sập: báo độ cao đã đạt, cuối hàm trả lại số tầng còn đứng
-  showOver(champ ? `${pair.n[win]} vô địch!` : `${pair.n[win]} thắng ván này!`, '', ''); $('again').textContent = champ ? 'Đấu loạt mới' : 'Ván tiếp theo'; $('quip').textContent = floors < 6 ? 'Nhanh gọn vậy trời, đấu lại đi!' : ['Thua keo này ta bày keo khác!', 'Tại gió thôi, đấu lại là biết liền.', 'Người thua bao trà đá nha!', 'Tay run hay tim run vậy ta?'][Math.floor(Math.random() * 4)];
+  showOver(champ ? `${short(pair.n[win])} vô địch!` : `${short(pair.n[win])} thắng ván này!`, '', ''); $('again').textContent = champ ? 'Đấu loạt mới' : 'Ván tiếp theo'; $('quip').textContent = floors < 6 ? 'Nhanh gọn vậy trời, đấu lại đi!' : ['Thua keo này ta bày keo khác!', 'Tại gió thôi, đấu lại là biết liền.', 'Người thua bao trà đá nha!', 'Tay run hay tim run vậy ta?'][Math.floor(Math.random() * 4)];
   $('oScore').textContent = `${pair.set[0]} - ${pair.set[1]}`; $('oUnit').textContent = ''; $('oLine').textContent = champ ? `Tháp cao ${floors} tầng. Tổng số ván thắng: ${pair.wins[0]} - ${pair.wins[1]}` : `Ai thắng trước ${SET_WIN} ván là vô địch. Tháp cao ${floors} tầng`; $('oLine').hidden = false; floors = tower.length; sfx.yay(); sfx.bell(5); if (net) netOverNote();
 }
 /* Trò quấy: ai đúng tâm hai lượt liền của mình thì lượt kế của đối thủ bị quấy. Chỉ làm khó người đang canh thả, độ lệch gửi đi vẫn là số cuối cùng nên hai tháp luôn khớp */
@@ -4648,7 +4650,7 @@ function pranks(perfect, cx, cy) {                         // gọi ngay trướ
   pair.run[me] = 0; const list = timber ? ['gust', 'cat', 'slip', 'rush'] : ['gust', 'rush', 'slip', 'quake'], id = list[Math.floor(hash(floors * 7 + eraBase * 3 + 1) * list.length) % list.length];
   pair.prank = { id, to: 1 - me, s: hash(floors * 11 + 2) < .5 ? -1 : 1 }; sfx.pop();
   if (id === 'cat') { const s = pair.prank.s; cat = { mode: 'in', t: 0, s, x: s * 20, dir: -s, wait: .4, y: 0, hop: 9, left: 1, step: 0, fat: true }; sfx.meow(.7); }
-  floats.push({ x: cx, y: cy - 178, t: -1, big: true, text: `${PRANKS[id]}!`, sub: `${pair.n[me]} quấy ${pair.n[1 - me]}` });
+  floats.push({ x: cx, y: cy - 178, t: -1, big: true, text: `${PRANKS[id]}!`, sub: `${short(pair.n[me], 13)} quấy ${short(pair.n[1 - me], 13)}` });
 }
 /* Hai chú mèo ở bảng kết quả: mèo thắng nhảy ăn mừng, đủ hai ván thì đội vương miện; mèo thua ngồi buồn */
 let show2 = null;
@@ -4662,7 +4664,7 @@ function drawShow(dt) {
   try {
     const kind = kindOf(eraAt(Math.max(0, floors - 1))), t = calm ? .3 : q.t;
     for (const i of [0, 1]) {
-      const won2 = i === q.win, x = i ? 205 : 75, y = won2 ? 70 : 83; rr('#141f42', x - 44, y, 88, 122 - y, 5); rr(DUO_COL[i], x - 42, y + 2, 84, 122 - y, 4); label(pair.n[i], x, y + 17, Math.min(14, 130 / Math.max(5, pair.n[i].length)), '#141f42');
+      const won2 = i === q.win, x = i ? 205 : 75, y = won2 ? 70 : 83; rr('#141f42', x - 44, y, 88, 122 - y, 5); rr(DUO_COL[i], x - 42, y + 2, 84, 122 - y, 4); { const t = short(pair.n[i], 13); label(t, x, y + 17, Math.min(14, 130 / Math.max(5, t.length)), '#141f42'); }
       for (let k = 0; k < SET_WIN; k++) { dot('#141f42', x - 8 + k * 16, y + 28, 4.6); dot(k < pair.set[i] ? '#fff3b0' : '#5a6484', x - 8 + k * 16, y + 28, 3.2); }
       const hop = won2 ? mod(t, q.champ ? .8 : 1.1) : 9, up = hop < .75 ? Math.sin(hop / .75 * Math.PI) * 14 : 0; drawCatAt(x, y - up, 1.12, kind, won2 ? { dir: i ? -1 : 1, hop: 9, wait: 0, step: t * 9 } : { dir: i ? 1 : -1, wait: 1 });
       if (won2 && q.champ) crownAt(x + (i ? -17 : 17), y - up - 55, .42);
@@ -4672,10 +4674,10 @@ function drawShow(dt) {
   } finally { g = main; }
 }
 function drawTurn() {                                      // tên và màu của người đang tới lượt, ngay trên khối
-  if (!duo || !block || block.mode !== 'hang') return; const b = block, col = DUO_COL[pair.turn], left = myTurn() ? (net ? NET_TIME : DUO_TIME) - b.age : 99, who = net && myTurn() ? 'Lượt bạn' : turnName(), w = b.wd / 2;
+  if (!duo || !block || block.mode !== 'hang') return; const b = block, col = DUO_COL[pair.turn], left = myTurn() ? (net ? NET_TIME : DUO_TIME) - b.age : 99, who = net && myTurn() ? 'Lượt bạn' : short(turnName(), 18), w = b.wd / 2;
   g.save(); g.translate(b.x, b.y); g.rotate(b.rot); g.strokeStyle = col; g.lineWidth = 3.4; g.strokeRect(-w - 3, -tall(b) / 2 - 3, b.wd + 6, tall(b) + 6); g.restore(); const ty = b.y + tall(b) / 2 + 27;
   if (pair.prank && pair.prank.to === pair.turn) { const T = `Bị quấy: ${PRANKS[pair.prank.id]}`, y = b.y - tall(b) / 2 - 50; g.textAlign = 'center'; g.lineJoin = 'round'; g.font = `900 15px ${getFont}`; g.lineWidth = 5; g.strokeStyle = 'rgba(16,24,48,.85)'; const X = clamp(b.x, cam.x - VW / 2 + 90, cam.x + VW / 2 - 90); g.strokeText(T, X, y); g.fillStyle = '#ff9a8a'; g.fillText(T, X, y); }
-  g.textAlign = 'center'; g.lineJoin = 'round'; g.font = `900 19px ${getFont}`; g.lineWidth = 5; g.strokeStyle = 'rgba(16,24,48,.85)'; const s = left < 4 ? `${who}: ${Math.max(0, Math.ceil(left))}` : who; g.strokeText(s, b.x, ty); g.fillStyle = left < 4 ? '#ff9a8a' : col; g.fillText(s, b.x, ty);
+  g.textAlign = 'center'; g.lineJoin = 'round'; g.font = `900 19px ${getFont}`; g.lineWidth = 5; g.strokeStyle = 'rgba(16,24,48,.85)'; const s = left < 4 ? `${who}: ${Math.max(0, Math.ceil(left))}` : who; const tx = clamp(b.x, cam.x - VW / 2 + 105, cam.x + VW / 2 - 105); g.strokeText(s, tx, ty); g.fillStyle = left < 4 ? '#ff9a8a' : col; g.fillText(s, tx, ty);
 }
 
 /* ---------- Hai người hai máy ----------
@@ -4842,10 +4844,10 @@ function netLand(x) {                                      // chốt độ lệc
   const d = floors ? Math.round((x - topX()) * 100) / 100 : setCode(), lose = floors > 0 && block.wd - Math.abs(d) < Math.max(10, block.wd * MIN_TOUCH);
   netSend('move', { i: floors, d, lose: lose ? 1 : 0, round: net.st.round }); net.st.moves[floors] = d; return topX() + (floors ? d : 0);
 }
-function netOverNote() { const other = 1 - net.me; $('oLine').hidden = false; $('again').disabled = !!(net.out && net.out.act === 'again'); $('again').textContent = $('again').disabled ? 'Đang gọi bạn…' : Math.max(...pair.set) >= SET_WIN ? 'Đấu loạt mới' : 'Ván tiếp theo'; if (!net.st.seen[other]) $('quip').textContent = `${pair.n[other]} đang vắng mặt, đợi chút nhé.`; }
+function netOverNote() { const other = 1 - net.me; $('oLine').hidden = false; $('again').disabled = !!(net.out && net.out.act === 'again'); $('again').textContent = $('again').disabled ? 'Đang gọi bạn…' : Math.max(...pair.set) >= SET_WIN ? 'Đấu loạt mới' : 'Ván tiếp theo'; if (!net.st.seen[other]) $('quip').textContent = `${short(pair.n[other])} đang vắng mặt, đợi chút nhé.`; }
 function netLine() {
   if (net.bad > 1) return 'Mất mạng, đang thử lại…'; const other = 1 - net.me;
-  return myTurn() ? 'Tới lượt bạn!' : net.st && !net.st.seen[other] ? `${pair.n[other]} đang vắng mặt` : `${pair.n[other]} đang thả…`;
+  return myTurn() ? 'Tới lượt bạn!' : net.st && !net.st.seen[other] ? `${short(pair.n[other], 16)} đang vắng mặt` : `${short(pair.n[other], 16)} đang thả…`;
 }
 function duoTab(two) {
   $('tabTwo').setAttribute('aria-pressed', two); $('tabOne').setAttribute('aria-pressed', !two); $('duoForm').hidden = two; $('netBox').hidden = !two || !ONLINE; $('netOnly').hidden = !two || ONLINE; netSay('');
