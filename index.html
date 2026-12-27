@@ -581,7 +581,7 @@ function resize() {
 function layout() {
   const w = winW, h = winH, dpr = dprNow, s = Math.min(h / 800, w / 420) / (1 + stage * ZOOM_UP);
   VW = w / s; VH = h / s; scale = s * dpr; bgScale = s * bgCv.width / w;
-  groundSY = VH - 110;
+  groundSY = VH - 50;                            // phần đất dưới chân tháp vừa bằng dải đất có trong tranh (ART_BASE * ART_K), không lộ khoảng trống
   pivotSY = (60 + safeTop) / s + 40;             // luôn nằm dưới thanh HUD
 }
 addEventListener('resize', resize);
@@ -1808,7 +1808,7 @@ const SCENES = [
 ];
 /* ---------- Tranh nền vẽ bằng Gemini ----------
    Mỗi tranh là một ảnh WebP nhúng sẵn, rộng đúng SW nên lát ngang liền mép, vạch mặt đất cách đáy tranh ART_BASE điểm ảnh. Chưa giải mã xong, hoặc thời đại chưa có tranh, thì dùng cảnh vẽ bằng code. */
-const ART_BASE = 90, ART_SOIL = '#7d4a30', artImg = new Map(); let artSeen = 0;
+const ART_BASE = 90, artImg = new Map(); let artSeen = 0;
 function artOf(kind) {
   if (!ART[kind]) return null; let q = artImg.get(kind);
   if (!q) {
@@ -1818,17 +1818,11 @@ function artOf(kind) {
   return q.ok ? q.img : null;
 }
 /* Vẽ thẳng tranh gốc, không qua ảnh đệm, để giữ nét. Tranh xen kẽ bản lật gương nên hai mép luôn liền nhau. y0: vạch cỏ, x0: độ trôi ngang */
-const ART_SINK = 54;                                       // hạ tranh xuống để mép dưới của nó luôn chạm đáy màn hình
 const ART_STILL = [2, 3, 4, 13, 14, 15];                   // những cảnh bỏ xe, thuyền, dây đèn vẽ phẳng vì lạc tông với tranh
 const ART_K = .6;                                          // một điểm ảnh của tranh bằng mấy đơn vị thế giới
-function paintArt(img, x0, y0, L, W, from = 0) {              // from > 0: mặt đất thật ở chân tháp, có thêm lớp đất sâu; cảnh nền phía xa thì không
+function paintArt(img, x0, y0, L, W, from = 0) {              // from > 0: chỉ lấy dải đất, dùng cho mặt đất thật ở chân tháp
   const w = img.width * ART_K, h = (img.height - from) * ART_K, y = y0 + (from - img.height + ART_BASE) * ART_K; g.imageSmoothingQuality = 'high';
   for (let i = Math.floor((L + x0) / w); i * w - x0 < L + W; i++) { const x = i * w - x0; if (i & 1) { g.save(); g.translate(x + w, 0); g.scale(-1, 1); g.drawImage(img, 0, from, img.width, img.height - from, 0, y, w + .6, h); g.restore(); } else g.drawImage(img, 0, from, img.width, img.height - from, x, y, w + .6, h); }
-  if (!from) return; const yb = y + h - 1.5; rect(ART_SOIL, L, yb, W, 400);     // phần đất sâu bên dưới tranh: thớ đất, đá cuội, rễ cỏ
-  for (let i = Math.floor((L + x0) / 58) - 1; i * 58 - x0 < L + W + 60; i++) for (let j = 0; j < 4; j++) {
-    const k = hash(i * 7 + j * 31), X = i * 58 - x0 + k * 50, Y = yb + 8 + j * 25 + hash(i + j * 13) * 14; if (Y > yb + 110) continue;
-    if (k > .55) { ov('#5f3522', X, Y + 1.6, 6 + k * 6, 3.4 + k * 2); ov(k > .78 ? '#a08a78' : '#8f6a52', X, Y, 5.4 + k * 6, 3 + k * 2); ov('rgba(255,240,220,.22)', X - 2, Y - 1.4, 2.6 + k * 2, 1.1); } else ov(j % 2 ? 'rgba(60,28,14,.28)' : 'rgba(190,120,80,.24)', X, Y, 20 + k * 26, 2.4);
-  }
 }
 const tiles = new Map(); let half = null;            // half: lớp xa đã dựng xong, chờ khung hình sau dựng lớp gần
 function tile(i, early) {
@@ -1845,7 +1839,7 @@ function drawScene(i, a, alt, rise) {
   const up = Math.max(0, alt - ERAS[i][0]), base = groundSY + 6 + rise;
   const kind = kindOf(i), art = artOf(kind);
   if (art) {
-    const snap = v => Math.round(v * bgScale) / bgScale, x = snap(cam.x * .3), y = snap(base + Math.min(ART_SINK, i === eraBase ? Math.max(0, cam.y) : ART_SINK) + up * 3), key = `${viewKey()}|tranh${i}|${x}|${y}`, layer = () => paintArt(art, x, y, 0, VW);
+    const snap = v => Math.round(v * bgScale) / bgScale, x = snap(cam.x * .3), y = snap(base + up * 3), key = `${viewKey()}|tranh${i}|${x}|${y}`, layer = () => paintArt(art, x, y, 0, VW);
     if (a > .99 && key === sceneKeep.seen) { if (key !== sceneKeep.key) sceneKeep.fill(key, layer); sceneKeep.paste(); } else { g.globalAlpha = Math.min(1, a); layer(); }
     if (a > .99) sceneKeep.seen = key; if (!ART_STILL.includes(kind)) drawLife(kind, a, y);
   } else if (SCENES[kind]) {
@@ -3812,7 +3806,7 @@ function drawGaugeBar(k, A, hot, w) {                      // vẽ quanh gốc t
 /* Thanh cân bằng ở HUD, và viền đỏ khi nguy hiểm */
 function drawGauge() {
   if (!timber || (state !== 'play' && state !== 'ending')) return;
-  const k = clamp(tiltNow, -1, 1), A = Math.abs(k), hot = A > LOG_WARN, w = 188, x = VW / 2, u = VW / winW, y = VH - 36 * u, beat = calm ? .8 : .55 + .45 * Math.sin(time * 7), col = hot ? '#ff5a4a' : A > .3 ? '#ffc531' : '#5fe08a';
+  const k = clamp(tiltNow, -1, 1), A = Math.abs(k), hot = A > LOG_WARN, w = 188, u = VW / winW, x = VW / 2 + (u > 1.35 ? 84 + 135 * u : 0), y = VH - 26 * u, beat = calm ? .8 : .55 + .45 * Math.sin(time * 7), col = hot ? '#ff5a4a' : A > .3 ? '#ffc531' : '#5fe08a';
   if (hot) { const a = clamp((A - LOG_WARN) / .3, .35, 1) * beat; for (const [i, q] of [[0, .3], [1, .5], [2, .85]]) { const e = 18 - i * 6; g.strokeStyle = `rgba(255,50,40,${a * q * .7})`; g.lineWidth = e; g.strokeRect(e / 2, e / 2, VW - e, VH - e); } }
   if (rescue) {                                            // màn cứu tháp: tối bốn góc, thanh giờ chạy
     const q = g.createRadialGradient(VW / 2, VH * .5, VH * .22, VW / 2, VH * .5, VH * .62); q.addColorStop(0, 'rgba(60,8,20,0)'); q.addColorStop(1, 'rgba(60,8,20,.62)'); rect(q, 0, 0, VW, VH); const L = Math.min(300, VW - 60), v = clamp(1 - rescue.t / RESCUE_TIME, 0, 1);
@@ -3824,7 +3818,7 @@ function drawGauge() {
   drawGaugeBar(k, A, hot, w);
   g.restore();
   g.textAlign = 'center'; g.font = `800 13px ${getFont}`; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
-  const text = rescue ? 'Thả vào mũi tên để cứu tháp!' : teeter ? 'Sắp đổ!' : A <= .3 ? 'Thăng bằng' : k > 0 ? '◀ Thả bù bên trái' : 'Thả bù bên phải ▶'; g.strokeText(text, 0, -28); g.fillStyle = hot ? '#ffb0a6' : '#ffffff'; g.fillText(text, 0, -28);
+  const text = rescue ? 'Thả vào mũi tên để cứu tháp!' : teeter ? 'Sắp đổ!' : A <= .3 ? 'Thăng bằng' : k > 0 ? '◀ Thả bù bên trái' : 'Thả bù bên phải ▶'; if (floors > 3 || A > .3 || rescue || teeter || u > 1.35) { g.strokeText(text, 0, -28); g.fillStyle = hot ? '#ffb0a6' : '#ffffff'; g.fillText(text, 0, -28); }
   g.restore(); g.font = `800 14px ${getFont}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
   if (block && block.mode === 'hang' && block.log && block.age > .25 && (block.log === 'heavy' || LOGS[block.log].at || floors < 6 || setWith(block.log))) { const q = setWith(block.log), t = q ? `Đặt thẳng để ghép ${q[1]}` : LOGS[block.log].n; g.font = `800 14px ${getFont}`; const X = VW / 2 - cam.x + block.x, Y = groundSY + cam.y + block.y + tall(block) / 2 + (duo ? 50 : 20); g.strokeText(t, X, Y); g.fillStyle = block.log === 'heavy' || q ? '#ffd34d' : '#fff'; g.fillText(t, X, Y); }
 }
