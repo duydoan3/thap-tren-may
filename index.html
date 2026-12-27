@@ -140,7 +140,11 @@
   #quip { margin: -8px 0 16px; font-size: 15.5px; line-height: 1.35; font-weight: 700; color: #8a4a12; } #quip:empty { display: none; }
   #aim { position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 58px; height: 58px; padding: 0; display: flex; align-items: center; justify-content: center; border: 2px solid var(--crane); border-radius: 50%; color: #fff; font: 800 14px/1 var(--font); cursor: pointer; pointer-events: auto; touch-action: manipulation; }
   #aim[hidden] { display: none; } #aim { flex-direction: column; gap: 1px; } #aim i { font: 800 12px/1 var(--font); } #aim.on i { color: var(--ink); } #aim svg { width: 25px; height: 25px; fill: var(--crane); stroke: var(--crane); stroke-width: 2; stroke-linejoin: round; } #aim b { position: absolute; right: -4px; top: -5px; min-width: 22px; padding: 4px 5px; border-radius: 11px; background: var(--crane); color: var(--ink); text-align: center; } #aim.on { background: var(--crane); } #aim.on svg { fill: var(--ink); stroke: var(--ink); }
+  #logBox { position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(172px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; } #logBox[hidden] { display: none; }
+  #logBox .plate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 78px; height: 52px; padding: 0; color: #fff; } #logBox i { font: 800 12px/1 var(--font); } #logBox canvas { position: static; width: 66px; height: 24px; }
+  #logHold { border: 2px solid var(--crane); cursor: pointer; pointer-events: auto; touch-action: manipulation; } #logHold.used { opacity: .5; }
   #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(320px, 90vw); padding: 10px 18px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; line-height: 1.35; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity .9s; z-index: 5; overflow-wrap: anywhere; }
+  body.timber #side { transform: translateY(-62px); }
   body.timber #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
   #toast.show { opacity: 1; transition-duration: .25s; }
   #toast b { color: var(--crane); }
@@ -238,6 +242,10 @@
 </div>
 <div id="foot">
   <div id="era" class="plate" hidden><b id="eraName"></b><span id="eraNext"></span><span id="eraChase"></span></div>
+  <div id="logBox" hidden>
+    <div id="logNext" class="plate"><i>Kế tiếp</i><canvas width="132" height="48"></canvas></div>
+    <button id="logHold" class="plate" type="button" aria-label="Giữ khối đang treo để dùng sau, hoặc đổi lấy khối đã giữ"><i>Giữ</i><canvas width="132" height="48"></canvas></button>
+  </div>
   <button id="aim" class="plate" type="button" aria-label="Thả rọi: hiện đường gióng tâm cho một lượt thả" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M8 12h8l-4 9z"/></svg><i>Rọi</i><b id="aimN"></b></button>
   <div id="side">
     <div id="buffSlow" class="plate" hidden></div>
@@ -745,6 +753,7 @@ const sfx = (() => {
     slice: play(() => { hiss('highpass', 5200, 1800, .8, .34, .003, .14); tone('sine', 2600, 900, .1, .1); }),
     coin: play(() => [988, 1319, 1760].forEach((f, i) => tone('triangle', f, f, .17, .35, .1 + i * .07))),
     knock: play((low = 1, gain = 1) => { tone('sine', 230 / low, 120 / low, .5 * gain, .16); tone('triangle', 520 / low, 330 / low, .16 * gain, .07); hiss('bandpass', 1100 / low, 500 / low, 1.6, .3 * gain, .002, .07); }),      // gỗ chạm gỗ: đục, ấm
+    meow: play((k = 1) => { tone('triangle', 620 * k, 940 * k, .16, .12); tone('triangle', 940 * k, 560 * k, .15, .24, .11); }),
     clack: play(() => { for (const [d, k] of [[0, 1.15], [.09, 1], [.2, .8]]) { tone('sine', 250 / k, 150 / k, .42, .14, d); tone('triangle', 640 / k, 420 / k, .14, .06, d); hiss('bandpass', 1300, 700, 1.8, .22, .002, .05, d); } }),      // ba tiếng gõ chắc nịch
     groan: play((k = .5) => { for (let i = 0; i < 5; i++) { const f = 105 + Math.random() * 45 + i * 9; tone('sawtooth', f, f * 1.25, .035 + k * .035, .09, i * .075 + Math.random() * .03); } hiss('bandpass', 420, 760, 11, .16 + k * .16, .08, .42); }),      // cọt kẹt
     tumble: play((n = 10) => { for (let i = 0; i < n; i++) { const d = i * .085 + Math.random() * .07, k = .8 + Math.random() * .9, v = 1 - i / n * .55; tone('sine', 230 / k, 95 / k, .4 * v, .17, d); hiss('bandpass', 1000 / k, 400 / k, 1.4, .3 * v, .002, .08, d); } hiss('lowpass', 420, 90, .8, .45, .02, 1.1); }),      // cả cụm gỗ đổ
@@ -1479,7 +1488,7 @@ function gameOver(win = false) {                           // win: vừa thắp 
 }
 
 function hud() {
-  $('floors').textContent = trip ? `${floors}/${TRIP_LEN}` : floors; $('score').textContent = duo ? `${pair.wins[0]}-${pair.wins[1]}` : score.toLocaleString('vi-VN'); $('scoreTag').textContent = duo ? 'Tỉ số' : 'Điểm'; $('hud').classList.toggle('duo', duo);
+  $('floors').textContent = trip ? `${floors}/${TRIP_LEN}` : floors; $('score').textContent = duo ? `${pair.wins[0]}-${pair.wins[1]}` : score.toLocaleString('vi-VN'); $('scoreTag').textContent = duo ? 'Tỉ số' : 'Điểm'; $('hud').classList.toggle('duo', duo); showLogs();
   $('hud').classList.toggle('tight', score >= 100000 && winW < 520 || winW < 380 && (score >= 10000 || floors >= 100)); $('combo').textContent = '×' + combo; $('combo').classList.toggle('on', combo > 0);
   document.querySelectorAll('.heart').forEach((h, i) => h.classList.toggle('lost', i >= lives));
   const era = eraAt(floors), next = trip && era === eraBase + TRIP_ERAS - 1 ? null : ERAS[era + 1];
@@ -2656,7 +2665,10 @@ function drawWideZone() {                                // vạch sáng báo v�
 function drawLoose(b, night) {
   g.save(); g.translate(b.x, b.y); g.rotate(b.rot);
   if (b.mode === 'hang') { const k = clamp(b.age / .22, 0, 1), s = 1 - (1 - k) ** 3; g.scale(s, s); }
-  g.translate(0, BH / 2); drawBlock(b, night); g.restore();
+  g.translate(0, BH / 2); drawBlock(b, night);
+  if (b.blame) { g.strokeStyle = '#ff4a3a'; g.lineWidth = 5; g.strokeRect(-b.wd / 2 - 1, -BH - 1, b.wd + 2, BH + 2); }
+  g.restore();
+  if (b.blame) { g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(16,24,48,.9)'; g.font = `900 16px ${getFont}`; const q = clamp(b.x, cam.x - VW / 2 + 92, cam.x + VW / 2 - 92), y = b.y - BH * .75; g.strokeText('Khối này gây sập!', q, y); g.fillStyle = '#ffb0a6'; g.fillText('Khối này gây sập!', q, y); }
   if (b.mode === 'hang' && b.special && b.age > .2) {      // tên khối đặc biệt ngay dưới khối đang treo
     const [name, col, tip] = SPECIAL[b.special]; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(16,24,48,.85)';
     g.font = `900 16px ${getFont}`; g.lineWidth = 5; g.strokeText(name, b.x, b.y + 56); g.fillStyle = col; g.fillText(name, b.x, b.y + 56);
@@ -2719,12 +2731,13 @@ function render(skipBack) {
     bgStale = false;
   }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-  const zoom = slowMo > 0 && !calm ? 1 + .045 * Math.sin(Math.PI * clamp(slowMo / SLOWMO, 0, 1)) : 1;       // phóng nhẹ quanh nóc tháp lúc thót tim
+  const zoom = timber ? calm ? 1 : 1 - .16 * fallView : slowMo > 0 && !calm ? 1 + .045 * Math.sin(Math.PI * clamp(slowMo / SLOWMO, 0, 1)) : 1;       // phóng nhẹ quanh nóc tháp lúc thót tim
   g.setTransform(scale, 0, 0, scale, 0, 0); drawWind();
-  if (zoom > 1) { g.translate(VW / 2, VH * .7); g.scale(zoom, zoom); g.translate(-VW / 2, -VH * .7); }
+  if (zoom !== 1) { g.translate(VW / 2, VH * .7); g.scale(zoom, zoom); g.translate(-VW / 2, -VH * .7); }
   const k = calm ? 0 : shake * shake * 9;
   g.translate(VW / 2 - cam.x + Math.sin(time * 71) * k, groundSY + cam.y + Math.cos(time * 83) * k);
   drawGround(night); drawMast(night); drawFlags(); drawTower(night); drawFeel(); drawMarks(); drawCrown(); drawJoy();
+  if (timber) drawCat(night);
   drawAxis(); drawWideZone(); drawAim(); if (!ghosted()) drawCrane(night); drawGun(night);
   for (const b of lost) drawLoose(b, night);
   if (block && !ghosted()) drawLoose(block, night);
@@ -3171,17 +3184,20 @@ const LOGS = {                                             // bề rộng, độ
 const LOG_TOUCH = .3;                                      // phần tiếp xúc tối thiểu so với khối hẹp hơn
 const LOG_FADE = .8;                                       // tầng càng thấp càng ít ảnh hưởng, nên luôn gỡ lại được
 const LOG_LIMIT = [44, 17];                                // độ lệch trọng tâm gây sập: lúc đầu, và từ tầng 45
+const LOG_SLOW = 2.1;                                      // sập: quay chậm mấy giây
+const LOG_LOCK = 3;                                        // đúng tâm liền mấy lần thì khóa mộng
 const LOG_WARN = .62, LOG_LEAN = 30, LOG_DROP = 7;         // ngưỡng báo nguy, nóc nghiêng tối đa, số tầng đổ tối đa
-let tilt = 0, tiltNow = 0, teeter = 0, groanIn = 0, logTop = 0, logLast = [];
+let tilt = 0, tiltNow = 0, teeter = 0, groanIn = 0, logTop = 0, logLast = [], logNext = '', logKept = '', logSwapped = false, lockAt = 0, cat = null, catAt = 0, fallView = 0;      // lockAt: số tầng đã được khóa mộng; fallView: camera lùi ra lúc sập
+const logBase = () => lockAt ? lockAt - 1 : 0, logAxis = () => tower[logBase()].x;      // trục tháp: khối đầu tiên, hoặc nóc phần đã khóa
 const logBest = (() => { try { const d = JSON.parse(store.get('timber') || '{}') || {}; return { s: count(d.s), f: count(d.f) }; } catch { return { s: 0, f: 0 }; } })();
 if (!logRank.length && logBest.s && cleanName(store.get('name') || '')) addScore(cleanName(store.get('name')), logBest.s, Math.max(1, logBest.f), false, 'xg');      // kỷ lục có từ trước khi có bảng
 const logMass = t => t.wd / 100 * LOGS[t.log].d;
 const logLimit = () => lerp(LOG_LIMIT[0], LOG_LIMIT[1], ramp(floors, 5, 45)) * (1 + .25 * relief);     // trọng tâm lệch quá mức này thì sập; càng cao càng khắt khe
-function resetLogs() { tilt = tiltNow = lean = teeter = groanIn = logTop = 0; logLast = []; }
+function resetLogs() { tilt = tiltNow = lean = teeter = groanIn = logTop = lockAt = 0; logLast = []; logNext = logKept = ''; logSwapped = false; cat = null; catAt = 6 + Math.floor(Math.random() * 4); fallView = 0; }
 /* Trọng tâm so với trục (tâm khối đầu tiên): trung bình theo khối lượng, tầng gần nóc nặng ký hơn. -1..1 là còn đứng, âm là nghiêng trái */
 function balance(n = floors) {
   if (!n) return 0; let m = 0, q = 0, k = 1;
-  for (let i = n - 1; i >= 0 && k > .02; i--, k *= LOG_FADE) { const v = logMass(tower[i]) * k; m += v; q += v * (tower[i].x - tower[0].x); }
+  for (let i = n - 1; i >= logBase() && k > .02; i--, k *= LOG_FADE) { const v = logMass(tower[i]) * k; m += v; q += v * (tower[i].x - logAxis()); }
   return q / m / logLimit();
 }
 /* Đấu hai máy: hai bên phải ra cùng một khối, nên "gieo" từ mã phòng, ván và tầng thay vì ngẫu nhiên */
@@ -3192,14 +3208,37 @@ function logDice() {
 }
 /* Máy của người vừa thả báo độ lệch và thắng thua, máy kia dựng lại từ đúng con số đó */
 function sendLog(i, d, lose) { if (!net || block && block.goal !== undefined) return; netSend('move', { i, d, lose: lose ? 1 : 0, round: net.st.round }); net.st.moves[i] = d; }
-function spawnLog() {
-  const p = hook(), slim = logLast.length && LOGS[logLast[logLast.length - 1]].w < 120; let id = 'mid';
-  if (floors) {                                            // khối hẹp không ra liền nhau; đang nghiêng thì dễ gặp khối đối trọng hơn
+function pickLog(first) {
+  const slim = logLast.length && LOGS[logLast[logLast.length - 1]].w < 120; let id = 'mid';
+  if (!first) {                                            // khối hẹp không ra liền nhau; đang nghiêng thì dễ gặp khối đối trọng hơn
     const list = Object.keys(LOGS).filter(k => !(slim && LOGS[k].w < 120)).map(k => [k, LOGS[k].p * (k === 'heavy' && Math.abs(tilt) > .35 ? 2.2 : 1)]);
     let r = logDice() * list.reduce((a, q) => a + q[1], 0); for (const [k, v] of list) { id = k; if ((r -= v) <= 0) break; }
   }
-  logLast = [...logLast.slice(-3), id];
-  block = { mode: 'hang', log: id, x: p.x, y: p.y, vx: 0, vy: 0, rot: p.tilt, av: 0, seed: seed++, fl: floors, era: kindOf(eraAt(floors)), age: 0, wd: LOGS[id].w, a: -BW / 2, b: BW / 2, special: '' };
+  logLast = [...logLast.slice(-3), id]; return id;
+}
+function hangLog(id, age = 0) {
+  const p = hook(); block = { mode: 'hang', log: id, x: p.x, y: p.y, vx: 0, vy: 0, rot: p.tilt, av: 0, seed: seed++, fl: floors, era: kindOf(eraAt(floors)), age, wd: LOGS[id].w, a: -BW / 2, b: BW / 2, special: '' };
+}
+function spawnLog() {
+  // Đấu hai máy: chọn khối ngay lúc treo để hai bên luôn giống nhau, nên không có xem trước
+  const id = logNext || pickLog(!floors); logNext = net ? '' : pickLog(false); logSwapped = false;
+  hangLog(id); showLogs();
+  if (!duo && floors === 3 && !store.get('holdTip')) { store.set('holdTip', '1'); toast('Mẹo:', 'bấm "Giữ" để cất khối này, lúc cần thì lấy ra dùng'); }
+}
+/* Giữ khối: mỗi lượt đổi được một lần */
+function holdLog() {
+  if (!timber || duo || state !== 'play' || paused || logSwapped || !floors || !block || block.mode !== 'hang') return;
+  const now = block.log; let id = logKept; if (!id) { id = logNext; logNext = pickLog(false); }
+  logKept = now; logSwapped = true; hangLog(id); sfx.knock(1.2, .6); buzz(10); showLogs();
+}
+let logShown = '';
+function showLogs() {
+  const on = timber && !net && state !== 'over', kind = kindOf(eraAt(floors)), key = [on, duo, logNext, logKept, logSwapped, kind].join('|'); if (key === logShown) return; logShown = key;
+  $('logBox').hidden = !on; $('logHold').hidden = duo; $('logHold').classList.toggle('used', logSwapped); if (!on) return;
+  for (const [el, id] of [['logNext', logNext], ['logHold', logKept]]) {
+    const c = $(el).querySelector('canvas'), ctx = c.getContext('2d'), main = g; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 132, 48); ctx.setTransform(.64, 0, 0, .64, 66, 45);
+    if (id) { g = ctx; try { paintLog(id, 1, 0, kind); } finally { g = main; } } else { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 4; ctx.setLineDash([12, 10]); ctx.strokeRect(-68, -58, 136, 50); ctx.setLineDash([]); }
+  }
 }
 function landLog(x) {
   aimOn = false;
@@ -3212,8 +3251,8 @@ function landLog(x) {
     Object.assign(block, { mode: 'topple', dir, arm: Math.max(3, d - lw / 2), ang: 0, w: .7, slide: 0, sv: 0, rot: 0, x, y: sy - BH / 2 });
     breakCombo(); hud(); sfx.groan(.6); dust(tx + dir * lw / 2, sy, 6); return;
   }
-  const lim = wide > 0 ? WIDE : PERFECT + 1, axis = first ? x : tower[0].x, at = first ? x : under.x + off;
-  const onTop = !first && d <= lim, onAxis = !first && Math.abs(at - axis) <= lim, perfect = onTop || onAxis, was = Math.abs(tilt);      // đúng tâm khối dưới, hoặc đúng trục tháp
+  const lim = wide > 0 ? WIDE : PERFECT + 1, axis = first ? x : logAxis(), at = first ? x : under.x + off;
+  const onTop = !first && d <= lim, onAxis = !first && Math.abs(at - axis) <= lim, perfect = onTop || onAxis, was = Math.abs(tilt), mine0 = tilt;      // đúng tâm khối dưới, hoặc đúng trục tháp
   const nx = onAxis ? axis : onTop ? under.x : at;
   const nf = { log: block.log, x: nx, seed: block.seed, fl: block.fl, era: block.era, land: 0, snap: at - nx, joy: JOY, hype: 1, wd: w, a: block.a, b: block.b, grow: 1, special: '', edge: 1, deckT: 0 };
   tower.push(nf); block = null; floors++; spawnIn = .3; floats = []; if (!first && wide > 0) wide--;
@@ -3224,12 +3263,17 @@ function landLog(x) {
   if (perfect) {
     combo++; const pts = 25 * combo; score += pts; flash = 1; sfx.bell(combo); rings.push({ x: cx, y: sy, t: 0, w });
     if (duo) pair.perfect[pair.turn]++; else if (combo % AIM_EVERY === 0 && aims < AIMS_MAX) aims++;
-    floats.push({ x: cx, y: cy - 58, t: 0, big: true, text: combo > 1 ? `ĐÚNG TÂM ×${combo}` : 'ĐÚNG TÂM', sub: `+${nfmt(pts)}` }); sparkle(cx, sy, 18 + Math.min(combo, 8) * 3, w / 2);
+    floats.push({ x: cx, y: cy - 58, t: 0, big: true, text: combo > 1 ? `ĐÚNG TÂM ×${combo}` : 'ĐÚNG TÂM', sub: `+${nfmt(pts)}${duo || combo % LOG_LOCK === 0 ? '' : `, thêm ${LOG_LOCK - combo % LOG_LOCK} lần để khóa`}` }); sparkle(cx, sy, 18 + Math.min(combo, 8) * 3, w / 2);
     if (!duo) { progress('perfect', 1, 0); progress('combo', 0, combo); }
   } else { if (!saved) breakCombo(); score += 10; floats.push({ x: cx, y: cy - 50, t: 0, text: '+10' }); }
   if (saved && !fell) {                                    // vừa kéo được trọng tâm về gần giữa
     const pts = 40 + Math.round(was * 60); score += pts; sfx.clack(); buzz([15, 30, 15]);
     floats.push({ x: cx, y: cy - (perfect ? 128 : 92), t: -.15, big: true, text: 'Cân Bằng!', sub: `+${pts}` });
+  }
+  if (perfect && !duo && combo % LOG_LOCK === 0 && !fell) {      // khóa mộng: phần bên dưới không đổ nữa, trục tháp tính lại từ khối này
+    for (let i = Math.max(1, lockAt, floors - LOG_LOCK); i < floors; i++) { tower[i].lock = 1; tower[i].edge = 0; }
+    lockAt = floors; tilt = 0; wobble = 0; score += 100; sfx.clack(); buzz([20, 30, 40]); shake = Math.max(shake, .3);
+    floats = [{ x: cx, y: cy - 92, t: -.3, big: true, text: 'KHÓA MỘNG!', sub: `+${nfmt(25 * combo + 100)}, tháp bên dưới đã chắc` }];
   }
   if (floors > logTop) {                                   // tầng cao mới: các phần thưởng không lặp lại sau khi sập
     logTop = floors; if (!duo) progress('floor', 1, floors);
@@ -3238,23 +3282,27 @@ function landLog(x) {
     if (era !== eraAt(floors - 1) && !fell) { celebrate(ERAS[era][1]); banner.sub = MEMORIES[era]; banner.note = floors <= STAGE * STAGES ? 'Cáp dài hơn, tháp cũng khó giữ hơn!' : ''; eraT = 0; sfx.era(); }
   }
   if (duo && !fell) pair.turn = 1 - pair.turn;             // người làm sập vẫn là người vừa thả
+  if (!fell) catLanded(mine0, cx, cy);
   passMarks(); saveMeta(); hud();
   if (fell) { teeter = .7; spawnIn = 9; breakCombo(); sfx.groan(1); }      // chao một nhịp rồi mới đổ
 }
 /* Sập: cả cụm phía trên đổ nhào về bên nghiêng, phần còn đứng vững thì giữ lại */
 function collapse() {
   const dir = Math.sign(tilt) || 1, last = duo || lives <= 1; let n = 0;
-  while (floors - n > 1 && (n < 3 || last || Math.abs(balance(floors - n)) > .4) && n < (last ? 14 : LOG_DROP)) n++;
-  const from = floors - n;
-  for (let i = from; i < floors; i++) { const t = tower[i], k = i - from + 1; lost.push({ mode: 'fall', log: t.log, seed: t.seed, fl: t.fl, era: t.era, wd: t.wd, a: t.a, b: t.b, dir, x: t.x + sway(i + .5) + dir * k * 5, y: -(i + .5) * BH - 1, vx: dir * (70 + k * 48), vy: -40 - k * 14, rot: dir * .04 * k, av: dir * (.7 + k * .22) }); }
+  while (floors - n > Math.max(1, lockAt) && (n < 3 || last || Math.abs(balance(floors - n)) > .4) && n < (last ? 14 : LOG_DROP)) n++;
+  const from = floors - n; let worst = from, most = -1e9;      // khối kéo tháp lệch nhiều nhất trong phần đổ
+  for (let i = from; i < floors; i++) { const v = dir * (tower[i].x - logAxis()) * logMass(tower[i]) * LOG_FADE ** (floors - 1 - i); if (v > most) { most = v; worst = i; } }
+  catLeaves(true); slowMo = LOG_SLOW;
+  for (let i = from; i < floors; i++) { const t = tower[i], k = i - from + 1; lost.push({ mode: 'fall', blame: i === worst ? i + 1 : 0, log: t.log, seed: t.seed, fl: t.fl, era: t.era, wd: t.wd, a: t.a, b: t.b, dir, x: t.x + sway(i + .5) + dir * k * 5, y: -(i + .5) * BH - 1, vx: dir * (70 + k * 48), vy: -40 - k * 14, rot: dir * .04 * k, av: dir * (.7 + k * .22) }); }
   const x = topX(), y = topY(); tower.length = from; floors = from;
-  if (from > 1 && Math.abs(balance()) > .55) { const pull = .5 / Math.abs(balance()); for (const t of tower) t.x = tower[0].x + (t.x - tower[0].x) * pull; }      // phần còn lại được chỉnh cho đứng được
-  sfx.tumble(6 + n); loseLife(x, y); floats = [{ x: cam.x, y: topY() - 150, t: -.3, big: true, text: 'Sập rồi!', sub: lives > 0 ? `Mất ${n} tầng, còn ${lives} mạng` : '' }];
+  if (from > 1 && Math.abs(balance()) > .55) { const pull = .5 / Math.abs(balance()); for (let i = logBase(); i < floors; i++) tower[i].x = logAxis() + (tower[i].x - logAxis()) * pull; }      // phần còn lại được chỉnh cho đứng được
+  sfx.tumble(6 + n); loseLife(x, y); floats = [{ x: cam.x, y: topY() - 330, t: -.5, big: true, text: 'Sập rồi!', sub: lives > 0 ? `Mất ${n} tầng, còn ${lives} mạng` : `Khối tầng ${worst + 1} lệch nhất` }];
   tilt = balance(); wobble = Math.abs(tilt) * 12; spawnIn = 1.1; hud();
 }
 function stepLogs(dt) {
   if (teeter > 0 && (teeter -= dt) <= 0) { teeter = 0; collapse(); }
-  const goal = teeter > 0 ? Math.sign(tilt) * 2.1 : clamp(tilt, -1.1, 1.1);
+  stepCat(dt); fallView += ((slowMo > 0 && lost.some(b => b.log) ? 1 : 0) - fallView) * ease(slowMo > 0 ? 9 : 3, dt);
+  const goal = teeter > 0 ? Math.sign(tilt) * 2.1 : clamp(tilt + catTilt(), -1.1, 1.1);
   tiltNow += (goal - tiltNow) * ease(teeter > 0 ? 3.5 : 4, dt); lean = tiltNow * LOG_LEAN;
   const k = Math.abs(tilt); if (state === 'play' && k > LOG_WARN && !teeter && (groanIn -= dt) <= 0) { groanIn = lerp(2.4, 1.1, clamp((k - LOG_WARN) / .38, 0, 1)); sfx.groan(k); }
 }
@@ -3262,6 +3310,84 @@ function logsOver() {
   const f = Math.max(floors, logTop), record = score > logBest.s || f > logBest.f; logBest.s = Math.max(logBest.s, score); logBest.f = Math.max(logBest.f, f); store.set('timber', JSON.stringify(logBest));
   addScore(player, score, Math.max(1, f), false, 'xg'); progress('game', 1, 0); saveMeta(); showRank();
   floors = f; showOver(`${player} hết mạng rồi!`, record && 'Kỷ lục Xếp Gỗ mới', `Kỷ lục Xếp Gỗ: ${nfmt(logBest.s)} điểm, tầng ${logBest.f}`); floors = tower.length; sync(); sfx.over();
+}
+/* ---------- Chú mèo trên nóc tháp ----------
+   Đi qua đi lại làm tháp chao theo, nhưng một mình mèo không bao giờ làm sập. Thả lúc mèo ở bên nhẹ thì được thưởng. */
+const CAT_PULL = .24, CAT_STAY = 4, CAT_BONUS = 40;        // sức kéo của mèo, ở lại mấy khối, điểm thưởng
+function catTilt() { return cat && cat.mode === 'walk' && floors ? CAT_PULL * clamp(cat.x / 55, -1.2, 1.2) : 0; }
+function catComes() {
+  const s = Math.random() < .5 ? -1 : 1; cat = { mode: 'in', t: 0, s, x: s * 20, dir: -s, wait: .6, y: 0, hop: 9, left: CAT_STAY, step: 0 }; sfx.meow();
+  if (!store.get('catTip')) { store.set('catTip', '1'); toast('Mèo ghé chơi!', 'Thả khối lúc mèo đứng bên nhẹ để được thưởng'); }
+}
+function catLeaves(scared) { if (!cat || cat.mode === 'out') return; cat.mode = 'out'; cat.t = 0; cat.s = Math.sign(cat.x) || 1; cat.gx = topX() + cat.x; cat.gy = topY(); if (scared) sfx.meow(1.35); }
+function stepCat(dt) {
+  if (!cat) return; cat.t += dt; cat.hop += dt;
+  if (cat.mode === 'in') { if (cat.t > .55) { cat.mode = 'walk'; cat.t = 0; } return; }
+  if (cat.mode === 'out') { if (cat.t > 1.4) cat = null; return; }
+  if (block && block.mode !== 'hang') { if (block.mode === 'fall' && block.y > topY() - 190 && cat.hop > 1) cat.hop = 0; return; }       // khối sắp tới thì nhảy lên né
+  if (cat.hop < .5) return;
+  const edge = Math.max(12, topW() / 2 - 20); cat.x = clamp(cat.x, -edge - 6, edge + 6);
+  if (cat.wait > 0) { cat.wait -= dt; return; }
+  cat.x += cat.dir * 34 * dt; cat.step += dt * 9; if (cat.x * cat.dir >= edge) { cat.dir *= -1; cat.wait = .5 + Math.random() * .9; }
+}
+/* Khối vừa đáp: mèo rơi xuống nóc mới. core là độ nghiêng trước khi thả, không tính mèo */
+function catLanded(core, cx, cy) {
+  if (!cat) { if (!duo && floors >= catAt && floors > logTop - 1) catComes(); return; }
+  if (cat.mode !== 'walk') return;
+  if (Math.abs(core) > .12 && cat.x * core < 0 && Math.abs(cat.x) > 12) { score += CAT_BONUS; sfx.meow(1.1); floats.push({ x: cx, y: cy - 172, t: -.25, text: `Mèo giúp sức +${CAT_BONUS}` }); }
+  if (--cat.left <= 0) { catAt = floors + 8 + Math.floor(Math.random() * 6); catLeaves(false); }
+}
+/* Trang phục của mèo theo thời đại. b(sit): áo trên thân; h(): mũ, gốc tọa độ là giữa đầu (đầu rộng 20, đỉnh đầu ở y = -9) */
+const catCoat = (sit, col, trim) => { if (sit) { ov('#2a1a10', -4, -12, 12, 9.4); ov(col, -4, -12, 10.8, 8.2); ln(trim, 2, 3, -18, 6, -7); } else { ov('#2a1a10', -1, -14.6, 12.2, 8.4); ov(col, -1, -14.6, 11, 7.2); ln(trim, 2, -11, -11.4, 9, -11.4); } };
+const catScarf = (sit, col, tip) => { const y = sit ? -15 : -14; ov('#2a1a10', 9, y, 6, 4.6); ov(col, 9, y, 5, 3.6); poly(col, 5, y + 1, 1, y + 10, 7, y + 9, 9, y + 2); poly(tip, 1, y + 10, 7, y + 9, 6.6, y + 7, 1.8, y + 8); };
+const catCape = (sit, col, trim) => { const f = calm ? 0 : Math.sin(time * 5) * 2.4, y = sit ? -18 : -19; poly('#2a1a10', 9, y - 1, 10, y + 8, -16, y + 17 + f, -21, y + 6 + f); poly(col, 8, y, 8.6, y + 7, -15, y + 15 + f, -19, y + 6 + f); ln(trim, 2, -15, y + 15 + f, -19, y + 6 + f); };
+const brim = (col, w, y = -8.6, h = 2.6) => { ov('#2a1a10', 0, y, w + 1.2, h + 1); ov(col, 0, y, w, h); };
+const dome = (col, w, top, y = -8.6) => { const q = (c, a, t) => { g.fillStyle = c; g.beginPath(); g.moveTo(-a, y); g.bezierCurveTo(-a, y - t * 1.25, a, y - t * 1.25, a, y); g.fill(); }; q('#2a1a10', w + 1.2, top + 1.2); q(col, w, top); };
+const CAT_WEAR = {
+  9: { b: q => { catCoat(q, '#c9a06a', '#e8cf9a'); for (const [x, y] of [[-7, -16], [-1, -18], [4, -14], [-3, -12]]) ov('#6a4426', x, y, 1.8, 1.3); }, h() { ln('#2a1a10', 5.4, -7, -12, 7, -14); ln('#fff6e4', 3.4, -7, -12, 7, -14); for (const [x, y] of [[-8, -13.6], [-8, -10.6], [8, -15.6], [8, -12.6]]) dot('#fff6e4', x, y, 2.3); } },
+  10: { b: q => { catCoat(q, '#8a5a2c', '#e8c55a'); dot('#6b5a1c', -2, q ? -13 : -15, 4.6); dot('#f2dc7a', -2, q ? -13 : -15, 2.8); }, h() { for (const [a, c] of [[-.7, '#d9452e'], [-.35, '#f2f0e4'], [0, '#3f8f6a'], [.35, '#f2f0e4'], [.7, '#d9452e']]) { g.save(); g.translate(0, -8); g.rotate(a); ov('#2a1a10', 0, -9, 3, 8.4); ov(c, 0, -9, 2, 7.4); g.restore(); } rr('#2a1a10', -10, -10.6, 20, 5, 2); rr('#e0b84a', -9, -9.8, 18, 3.4, 1.6); } },
+  0: { b: q => catCoat(q, '#7a4a2c', '#4f2c16'), h() { poly('#2a1a10', -19, -5.6, 0, -22.6, 19, -5.6); poly('#f0dca4', -17, -6.6, 0, -21, 17, -6.6); for (let i = 1; i < 4; i++) ln('#c9a860', .9, -i * 4.2, -21 + i * 3.6, i * 4.2, -21 + i * 3.6); poly('#d9bf80', 2, -19, 17, -6.6, 6, -6.6); } },
+  1: { b: q => { catCoat(q, '#2f5fb0', '#f2cf6a'); dot('#f2cf6a', -4, q ? -14 : -16, 1.6); dot('#f2cf6a', 2, q ? -15 : -17, 1.6); }, h() { dome('#23232f', 10, 6.4); for (const y of [-9.4, -11.6]) bow('#4a4a5c', 1.4, -9, y, 0, y - 3.4, 9, y); } },
+  11: { b: q => { catCoat(q, '#e8b428', '#c0321e'); bow('#c0321e', 2, -8, q ? -12 : -14, -3, -20, 2, q ? -12 : -14); }, h() { for (const k of [-1, 1]) { ov('#2a1a10', k * 16, -12, 8, 3); ov('#1f1f2c', k * 16, -12, 7, 2.1); } dome('#1f1f2c', 9.6, 6); rr('#1f1f2c', -5, -19, 10, 6, 2); rect('#f2c94a', -9.4, -10, 18.8, 2); dot('#e23a2a', 0, -13.6, 2); } },
+  12: { b: q => { catCoat(q, '#c98a5a', '#8a4a2a'); rr('#7a3a22', q ? -1 : -5, q ? -12 : -14, 8, 7, 2); }, h() { dome('#f4f0e6', 10.4, 5.4, -6.6); for (const x of [-6, -2, 2, 6]) ln('#2f2f3a', 1.2, x, -12.4, x, -7.4); ln('#2f2f3a', 1.2, -9.6, -9.6, 9.6, -9.6); poly('#f4f0e6', -9, -8, -15, -4, -13, -10); } },
+  2: { b: q => catCoat(q, '#f2ead8', '#8a5a34'), h() { dome('#7a4a2c', 10.6, 6); brim('#5a3218', 8, -7.6, 2); ov('#5a3218', 9, -7.2, 6, 2); lantern(-15, -2, 4.4, '#e2382c', .3); } },
+  3: { b: q => { catCoat(q, '#f4f0e6', '#2c5a8a'); for (const x of [-7, -3, 1, 5]) ln('#2c5a8a', 1.6, x, q ? -19 : -20.6, x, q ? -6 : -9.6); }, h() { ov('#2a1a10', -2, -11.4, 13.2, 5.4); ov('#b0302a', -2, -11.4, 12, 4.4); ln('#b0302a', 2.4, -2, -15, -1, -18); } },
+  13: { b: q => { catCoat(q, '#6f7f4a', '#4f5c34'); rr('#4f5c34', q ? -3 : -4, q ? -15 : -17, 6, 5, 1); }, h() { dome('#5f7a44', 10.4, 7.6); brim('#4f6a38', 14, -7.8, 2.6); dot('#e8b428', 1, -12, 2.2); } },
+  14: { b: q => { catCoat(q, '#e8503a', '#ffd23a'); poly('#3a8fd0', -8, q ? -18 : -20, 0, q ? -20 : -21.6, 2, q ? -13 : -14.4, -9, q ? -12 : -14); }, h() { dome('#3a5fd0', 10.2, 6.4); ov('#2a1a10', -11, -7, 7, 2.4); ov('#ffd23a', -11, -7, 6, 1.6); rect('#fff', -3, -12.6, 6, 3); } },
+  4: { b: q => { catCoat(q, '#7f98c4', '#f4f4f8'); ln('#f4f4f8', 1.4, 4, q ? -16 : -17, 3, q ? -11 : -12); }, h() { for (const x of [-3.6, 4.8]) { g.strokeStyle = '#2a2a3a'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, -.8, 3.7, 0, 7); g.stroke(); g.fillStyle = 'rgba(200,235,255,.35)'; g.fill(); } ln('#2a2a3a', 1.6, 0, -1, 1.2, -1); bow('#2a2a3a', 3.4, -10, -2, 0, -20, 10, -2); for (const x of [-10.6, 10.6]) rr('#e8503a', x - 2.4, -5, 4.8, 8, 2.2); } },
+  15: { b: q => { catScarf(q, '#ff5a9a', '#ffd36b'); }, h() { poly('#2a1a10', -8.4, -6.6, 1, -26, 8.4, -7.6); poly('#8a5af0', -6.8, -7.8, 1, -23.6, 6.8, -8.6); poly('#ffd36b', -4.6, -12.4, -3, -15.6, 5, -13, 6, -10.2); dot('#ff5a9a', 1, -24.6, 3); for (const [x, y] of [[-3, -9.6], [2, -17.6], [3.6, -9.8]]) dot('#7de0ff', x, y, 1.2); } },
+  5: { b: q => { catCoat(q, '#26355c', '#c9d6e4'); const y = q ? -17 : -18; poly('#ffffff', 5, y, 11, y + 1, 8, y + 7); poly('#d9342b', 7, y + 1.4, 9.4, y + 1.6, 9.6, y + 8, 8, y + 10, 6.6, y + 7); }, h() { rr('#1f2a44', -7.4, -4.4, 8, 5.6, 2); rr('#1f2a44', 1.4, -4.4, 8, 5.6, 2); ln('#1f2a44', 1.6, -10, -3, 10, -3); ln('rgba(255,255,255,.6)', 1.2, -5, -3, -3, -.4); ln('rgba(255,255,255,.6)', 1.2, 4, -3, 6, -.4); } },
+  16: { b: q => catCape(q, '#5fae52', '#a8e07a'), h() { for (const [x, y, c] of [[-9, -6, '#ff8ab8'], [-5.6, -9.6, '#ffffff'], [0, -11, '#ffd36b'], [5.6, -9.6, '#ff8ab8'], [9, -6, '#ffffff']]) { ov('#4f9f5a', x - 3, y, 3.2, 1.8, .5); for (let i = 0; i < 5; i++) dot(c, x + Math.cos(i * 1.257) * 2, y + Math.sin(i * 1.257) * 2, 1.5); dot('#f2a03a', x, y, 1.2); } } },
+  6: { b: q => { catCoat(q, '#2a1c50', '#28e0ff'); ln('#ff3fc0', 1.8, -8, q ? -18 : -19.6, 5, q ? -18.6 : -20); halo(GLOW_CYAN, -1, -13, 34, .4); }, h() { rr('#14102e', -11, -5.4, 22.6, 7.4, 3.4); rr('#28e0ff', -9.6, -4.2, 20, 5, 2.4); rect('#ffffff', -7, -3.4, 7, 1.4); rect('#ff3fc0', 5, -3.4, 3, 3.4); halo(GLOW_CYAN, 0, -2, 34, .5); } },
+  17: { b: q => { for (const k of [0, 1]) { const f = calm ? 0 : Math.sin(time * 7 + k) * .22; g.save(); g.translate(-4 - k * 3, q ? -17 : -19); g.rotate(-.9 + f - k * .3); ov('#b8c4dc', 0, -7, 4.4, 9.4); ov('#ffffff', 0, -7, 3.4, 8.4); g.restore(); } catScarf(q, '#bfe0f8', '#ffffff'); }, h() { ov('#e8a820', 0, -17, 9.6, 3.2); ov('rgba(0,0,0,0)', 0, -17, 1, 1); g.strokeStyle = '#ffe27a'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(0, -17, 8.4, 2.4, 0, 0, 7); g.stroke(); halo(GLOW, 0, -17, 30, .5); } },
+  7: { b: q => { catCoat(q, '#eef2fa', '#5f86c0'); rr('#5f6f94', q ? -13 : -12, q ? -19 : -22, 8, 8, 2); dot('#e8503a', q ? -2 : 0, q ? -13 : -15, 1.8); }, h() { g.fillStyle = 'rgba(190,225,255,.3)'; g.strokeStyle = '#f4f8ff'; g.lineWidth = 2.4; g.beginPath(); g.arc(0, -2.4, 15.4, 0, 7); g.fill(); g.stroke(); bow('rgba(255,255,255,.9)', 2.4, -10.6, -7, -8, -13, -2, -14.6); } },
+  18: { b: q => { catCoat(q, '#f07a2c', '#ffffff'); rr('#7a3a22', q ? -13 : -12, q ? -19 : -22, 8, 8, 2); }, h() { g.fillStyle = 'rgba(255,190,130,.26)'; g.strokeStyle = '#ffb27a'; g.lineWidth = 2.6; g.beginPath(); g.arc(0, -2.4, 15.4, 0, 7); g.fill(); g.stroke(); ln('#ececec', 1.8, 8, -15, 11, -23); dot(calm || mod(time, 1) < .5 ? '#ff4a3a' : '#7a2a22', 11, -24, 2.2); } },
+  19: { b: q => { for (let i = 0; i < 12; i++) { const x = -9 + (i % 4) * 4.4, y = (q ? -19 : -20.4) + Math.floor(i / 4) * 4; rect(['#35f0d8', '#0d4a56', '#ff5ac8'][(i * 2 + Math.floor(i / 4)) % 3], x, y, 4, 3.6); } }, h() { rr('#0a3540', -11.4, -6.4, 23.4, 9.4, 3); rr('#35f0d8', -9.6, -4.8, 19.8, 6.2, 2); for (const x of [-6, 4]) { rect('#0a3540', x, -3.6, 3.4, 3.4); } rect('#ff5ac8', -13, -4, 2.6, 4); halo(GLOW_CYAN, 0, -2, 32, .4); } },
+  20: { b: q => { catCape(q, '#7a3fc0', '#ffd98a'); spark(-8, q ? -10 : -11, 4, '#ffd98a'); }, h() { poly('#2a1a10', -11, -6, -2, -27.6, 11, -6.6); poly('#7a3fc0', -9, -7.6, -2, -24.6, 9, -8); brim('#9a5ae0', 15, -7, 2.8); spark(0, -14, 4.6, '#ffe27a'); dot('#8ff0ff', -3.6, -19.4, 1.3); } },
+  8: { b: q => { catCape(q, '#fff2c0', '#ffc0f0'); halo(GLOW, -5, -12, 44, .5); }, h() { poly('#2a1a10', -10, -5.8, -11.6, -18, -5, -12.6, 0, -20.4, 5, -12.6, 11.6, -18, 10, -5.8); poly('#ffd34d', -8.6, -7, -9.6, -15, -4.6, -11, 0, -17.6, 4.6, -11, 9.6, -15, 8.6, -7); dot('#ff6ad0', 0, -10, 1.8); dot('#7de8ff', -5.4, -9.4, 1.3); dot('#7de8ff', 5.4, -9.4, 1.3); halo(GLOW, 0, -12, 34, .6); } }
+};
+function drawCat(night) {
+  if (!cat) return; let x, y, rot = 0, air = false;
+  if (cat.mode === 'out') { const t = cat.t; x = cat.gx + cat.s * t * 210; y = cat.gy - 230 * t + 420 * t * t; rot = cat.s * t * .5; air = true; }
+  else {
+    const up = cat.hop < .75 ? Math.sin(cat.hop / .75 * Math.PI) * 96 : 0, k = cat.mode === 'in' ? 1 - (1 - cat.t / .55) ** 2 : 1;
+    x = topX() + cat.x + (1 - k) * cat.s * 190; y = topY() - up - (k < 1 ? Math.sin(k * Math.PI) * 90 : 0); air = up > 4 || k < 1;
+  }
+  const c = (q, a = .22) => tone2(q, night, a), body = c('#f0a04a'), dark = c('#c8742c'), pale = c('#ffe6c4'), ink = '#3a2210', face = cat.mode === 'out' ? cat.s : cat.mode === 'in' ? -cat.s : cat.dir, walk = !air && cat.wait <= 0 && !(block && block.mode === 'fall'), sit = !air && cat.wait > .2;
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(face * 1.12, 1.12); g.lineCap = 'round';
+  const tail = Math.sin(time * 3.4) * 5;
+  bow(ink, 7.4, -15, -13, -27, -14 + tail * .3, -25 + tail * .5, -31); bow(body, 5, -15, -13, -27, -14 + tail * .3, -25 + tail * .5, -31);
+  const legs = air ? [-15, -10, 12, 17] : [-12, -7, 7, 12], sw = i => walk ? Math.sin(cat.step + i * 2.2) * 3.4 : 0;
+  if (!sit) for (let i = 0; i < 4; i++) { const lx = legs[i], ly = air ? -2 : 0; ln(ink, 6.4, legs[i] * .8, -9, lx + sw(i), ly - 1.6); ln(i % 2 ? body : dark, 4, legs[i] * .8, -9, lx + sw(i), ly - 1.6); }
+  if (sit) { ov(ink, -4, -10.5, 14.4, 11.4); ov(body, -4, -10.5, 12.8, 9.8); for (const q of [5, 10]) { ln(ink, 6.4, q, -9, q, -1.8); ln(pale, 4, q, -9, q, -1.8); } }
+  else { ov(ink, 0, -13, 18.4, 9.4); ov(body, 0, -13, 16.8, 7.8); ov(pale, 2, -9.4, 11, 3.6); for (const q of [-9, -3, 3]) ln(dark, 2.4, q, -20, q + 1, -15); }
+  const wearing = CAT_WEAR[kindOf(eraAt(floors))]; if (wearing) wearing.b(sit);
+  g.translate(14, sit ? -24 : -21); poly(ink, -10, -5, -9.4, -16.4, -1, -9.6); poly(ink, 10, -5, 9.4, -16.4, 1, -9.6); poly(body, -8.4, -5, -8.2, -13.6, -2, -8.8); poly(body, 8.4, -5, 8.2, -13.6, 2, -8.8); poly('#ff9a8a', -7.2, -7, -7.2, -11, -4, -8.4); poly('#ff9a8a', 7.2, -7, 7.2, -11, 4, -8.4);
+  ov(ink, 0, 0, 11.6, 10.2); ov(body, 0, 0, 10, 8.6); ov(pale, 1, 3.8, 6, 4); for (const q of [-3, 0, 3]) ln(dark, 1.8, q, -8, q * .8, -5);
+  const blink = mod(time, 3.4) < .14; for (const q of [-3.6, 4.6]) if (blink) ln(ink, 1.4, q - 1.6, -.6, q + 1.6, -.6); else { dot(ink, q, -.8, air ? 2.6 : 2); dot('#fff', q + .6, -1.5, .8); }
+  poly('#ff7a6a', -.6, 2, 2.6, 2, 1, 3.8); ln(ink, 1, 1, 3.8, -.8, 5.4); ln(ink, 1, 1, 3.8, 2.8, 5.4); for (const q of [-1, 1]) ln('rgba(255,255,255,.75)', .8, 1 + q * 5, 3, 1 + q * 12, 2 + q * .6);
+  if (wearing) wearing.h();
+  g.restore();
 }
 /* --- Hình khối gỗ, mỗi thời đại một kiểu, dựng sẵn thành ảnh ---
    c: [thân, vân sẫm, mép sáng, nét đậm]; m: màu đai và đinh; g: cách ghép thân gỗ; w: kiểu quả cân của khối nặng
@@ -3338,24 +3464,67 @@ function drawLog(b, night) {
   const nq = Math.round(night * 8), v = b.seed % 4, w = LOGS[b.log].w, P = 3, key = `${b.era}|${b.log}|${v}|${nq}|${blockRes}`; let img = logCache.get(key);
   if (!img) { const main = g; img = sprite(Math.ceil((w + P * 2) * blockRes), Math.ceil((BH + P * 2) * blockRes), c => { g = c; try { g.setTransform(blockRes, 0, 0, blockRes, (w / 2 + P) * blockRes, (BH + P) * blockRes); paintLog(b.log, v, nq / 8, b.era); } finally { g = main; } }); if (logCache.size > 48) logCache.delete(logCache.keys().next().value); logCache.set(key, img); }
   g.drawImage(img, -w / 2 - P, -BH - P, w + P * 2, BH + P * 2);
+  if (b.lock) for (const s of [-1, 1]) {                   // mộng cá vàng đóng qua mối nối với khối bên dưới
+    const k = Math.min(1, b.edge * 1.6), q = 1 + (1 - k) * .9, x = s * Math.min(w / 2 - 22, 34); g.save(); g.translate(x, 0); g.scale(q, q); g.globalAlpha *= k;
+    poly('#3a1f0e', -11, -15, 11, -15, 5, 0, 11, 15, -11, 15, -5, 0); poly('#e8b04a', -8.6, -12.8, 8.6, -12.8, 3.4, 0, 8.6, 12.8, -8.6, 12.8, -3.4, 0); poly('#ffe09a', -8.6, -12.8, 8.6, -12.8, 7.4, -9.6, -7.4, -9.6); g.restore();
+  }
+  if (b.lock && b.edge < 1) halo(GLOW, 0, -BH / 2, w * 1.4, (1 - b.edge) * .8);
 }
 /* Trục tháp: vạch đứt trên nóc, để biết chỗ thả bù */
 function drawAxis() {
   if (!timber || !floors || state !== 'play' || teeter) return;
-  const x = tower[0].x + sway(floors), y = topY(), a = clamp((Math.abs(tilt) - .12) / .2, 0, 1); if (a <= 0) return;
+  const x = logAxis() + sway(floors), y = topY(), a = clamp((Math.abs(tilt) - .12) / .2, 0, 1); if (a <= 0) return;
   g.globalAlpha = a * .9; g.setLineDash([7, 7]); g.lineCap = 'butt'; line(2.4, '#fff3c8', [x, y - 4, x, y - 118]); g.setLineDash([]); poly('#fff3c8', x - 7, y - 15, x + 7, y - 15, x, y - 3); g.globalAlpha = 1;
+}
+/* Thước thăng bằng theo thời đại: khung lấy chất liệu của gỗ thời đó, hai đầu là họa tiết, ống có 5 kiểu.
+   Con chạy luôn về phía cần thả bù, ba màu xanh, vàng, đỏ giữ nguyên ở mọi thời đại */
+const GAUGE_TUBE = { 9: 'stone', 10: 'stone', 0: 'water', 1: 'water', 11: 'stone', 12: 'water', 2: 'water', 3: 'dial', 13: 'dial', 14: 'dial', 4: 'water', 15: 'bulb', 5: 'led', 16: 'water', 6: 'led', 17: 'bulb', 7: 'led', 18: 'dial', 19: 'led', 20: 'bulb', 8: 'bulb' };
+const gaugeSkin = new Map();
+function gaugeFrame(kind, w) {
+  let img = gaugeSkin.get(kind); if (img) return img; const E = LOG_ERA[kind], [base, dark, hi, ink] = E.c, W = w + 64, H = 52, main = g;
+  img = sprite(W * 2, H * 2, c => { g = c; try {
+    g.setTransform(2, 0, 0, 2, W, H); rr('rgba(12,16,34,.32)', -w / 2 - 15, -15, w + 30, 36, 9); rr(ink, -w / 2 - 15, -18.4, w + 30, 36.8, 8); rr(base, -w / 2 - 13, -16.4, w + 26, 32.8, 7);
+    g.save(); g.beginPath(); g.rect(-w / 2 - 13, -16.4, w + 26, 32.8); g.clip(); for (let i = 0; i < 5; i++) { g.globalAlpha = .45; ln(dark, 1, -w / 2 - 13, -13 + i * 6.4, w / 2 + 13, -13 + i * 6.4 + (hash(i + kind) - .5) * 4); } g.globalAlpha = 1;
+    g.translate(0, 17); g.scale(.52, .52); E.edge((w / 2 + 13) / .52); g.restore();
+    rect(hi, -w / 2 - 8, -15.4, w + 16, 1.4);
+    for (const q of [-1, 1]) { g.save(); g.translate(q * (w / 2 + 13), 0); dot(ink, 0, 0, 17.4); dot(E.m, 0, 0, 15.6); dot(base, 0, 0, 13); g.beginPath(); g.arc(0, 0, 13, 0, 7); g.clip(); g.scale(.62, .62); E.mark(0, 0); g.restore(); }
+  } finally { g = main; } });
+  gaugeSkin.set(kind, img); return img;
+}
+function drawGaugeBar(k, A, hot, w) {                      // vẽ quanh gốc tọa độ
+  const kind = kindOf(eraAt(floors)), E = LOG_ERA[kind], tube = GAUGE_TUBE[kind], ink = E.c[3], col = hot ? '#ff5a4a' : A > .3 ? '#ffc531' : '#6fdc6a', L = w / 2 - 12, at = q => q * (L - 14), m = at(-k) + (calm ? 0 : Math.sin(time * 2.3) * 1.2);
+  g.drawImage(gaugeFrame(kind, w), -(w + 64) / 2, -26, w + 64, 52);
+  rr(ink, -L - 2, -10.4, L * 2 + 4, 20.8, 10.4);
+  if (tube === 'led') {                                    // dãy đèn: sáng từ giữa tới con chạy
+    rr('#0a0e22', -L, -8.4, L * 2, 16.8, 8.4); const n = 17;
+    for (let i = 0; i < n; i++) { const q = (i - (n - 1) / 2) / ((n - 1) / 2), Q = Math.abs(q), lit = -k > 0 ? q >= -.03 && q <= -k + .06 : q <= .03 && q >= -k - .06, c = Q > LOG_WARN ? '#ff4a5a' : Q > .3 ? '#ffd23a' : '#4fe08a'; g.globalAlpha = lit ? 1 : .22; rr(c, at(q) - 2.6, -5, 5.2, 10, 1.6); } g.globalAlpha = 1;
+    halo(GLOW, m, 0, 34, .5); rr('#ffffff', m - 3, -8, 6, 16, 2.4);
+  } else if (tube === 'dial') {                            // mặt đồng hồ giấy, kim cơ
+    rr('#f6ecd0', -L, -8.4, L * 2, 16.8, 8.4); for (const [a, b, c] of [[-1, -LOG_WARN, '#d8452e'], [-LOG_WARN, -.3, '#e8b03a'], [-.3, .3, '#5fae62'], [.3, LOG_WARN, '#e8b03a'], [LOG_WARN, 1, '#d8452e']]) rect(c, at(a), 3, at(b) - at(a), 3.6);
+    for (let i = -10; i <= 10; i++) rect('#4a3a24', at(i / 10) - .5, -7, 1, i % 5 ? 4 : 7.4); poly('rgba(0,0,0,.25)', m - 2, 9, m + 5, 9, m + 1.6, -9); poly(hot ? '#c8261a' : '#1f2436', m - 3.4, 8.6, m + 3.4, 8.6, m, -9); dot('#1f2436', m, 6.6, 4); dot('#e8c25a', m, 6.6, 2);
+  } else if (tube === 'stone') {                           // rãnh đá và viên bi lăn
+    rr('#4a4038', -L, -8.4, L * 2, 16.8, 8.4); rr('rgba(0,0,0,.3)', -L, -8.4, L * 2, 5, 2.5); for (const [a, b, c] of [[-1, -LOG_WARN, '#c8452e'], [-LOG_WARN, -.3, '#d9a23a'], [-.3, .3, '#6f9a4a'], [.3, LOG_WARN, '#d9a23a'], [LOG_WARN, 1, '#c8452e']]) rect(c, at(a) + 1, 2.4, at(b) - at(a) - 2, 4);
+    g.save(); g.translate(m, -.6); g.rotate(m / 8); dot('#2a221c', 0, 0, 9); dot(kind === 9 ? '#cfc4b2' : '#e0b84a', 0, 0, 7.6); dot('rgba(255,255,255,.55)', -2.4, -2.6, 2.2); ln(kind === 9 ? '#8a7f70' : '#8a6a1c', 1.4, -4, 3, 4, 3); g.restore(); dot(col, m, -.6, 2.4);
+  } else {                                                 // ống nước có bọt khí, hoặc ống sáng có đốm sáng
+    const glow = tube === 'bulb'; rr(hot ? '#ff8a6a' : A > .3 ? '#ffd65a' : glow ? '#a8f0c0' : '#a6e86a', -L, -8.4, L * 2, 16.8, 8.4); rr('rgba(255,255,255,.42)', -L + 6, -6.6, L * 2 - 12, 3.4, 1.7);
+    for (const q of [-LOG_WARN, -.3, .3, LOG_WARN]) rect('rgba(40,24,8,.7)', at(q) - 1, -8.4, 2, 16.8);
+    if (glow) { halo(GLOW, m, 0, 46, .9); dot('#ffffff', m, 0, 7.4); spark(m, 0, 11 + (calm ? 0 : Math.sin(time * 6) * 1.6), '#fff6b0'); dot('#ffffff', m, 0, 4); }
+    else { rr('rgba(40,60,20,.35)', m - 13, -5.4, 26, 13, 6.5); rr('rgba(255,255,255,.93)', m - 12, -6.4, 24, 12, 6); rr('#ffffff', m - 7, -5, 9, 3.4, 1.7); }
+  }
 }
 /* Thanh cân bằng ở HUD, và viền đỏ khi nguy hiểm */
 function drawGauge() {
   if (!timber || (state !== 'play' && state !== 'ending')) return;
-  const k = clamp(tiltNow, -1, 1), A = Math.abs(k), hot = A > LOG_WARN, w = 188, x = VW / 2, y = VH - 40, beat = calm ? .8 : .55 + .45 * Math.sin(time * 7), col = hot ? '#ff5a4a' : A > .3 ? '#ffc531' : '#5fe08a';
+  const k = clamp(tiltNow, -1, 1), A = Math.abs(k), hot = A > LOG_WARN, w = 188, x = VW / 2, u = VW / winW, y = VH - 36 * u, beat = calm ? .8 : .55 + .45 * Math.sin(time * 7), col = hot ? '#ff5a4a' : A > .3 ? '#ffc531' : '#5fe08a';
   if (hot) { const a = clamp((A - LOG_WARN) / .3, .35, 1) * beat; for (const [i, q] of [[0, .3], [1, .5], [2, .85]]) { const e = 18 - i * 6; g.strokeStyle = `rgba(255,50,40,${a * q * .7})`; g.lineWidth = e; g.strokeRect(e / 2, e / 2, VW - e, VH - e); } }
-  rr('rgba(16,24,48,.84)', x - w / 2 - 12, y - 14, w + 24, 34, 17);
-  for (const [a, b, c] of [[-1, -LOG_WARN, '#c8352a'], [-LOG_WARN, -.3, '#d99a20'], [-.3, .3, '#2f8f55'], [.3, LOG_WARN, '#d99a20'], [LOG_WARN, 1, '#c8352a']]) rect(c, x + a * w / 2, y, (b - a) * w / 2, 7);
-  rect('#ffffff', x - 1, y - 3, 2, 13);
-  const m = x + k * w / 2; poly(col, m - 7, y - 10, m + 7, y - 10, m, y + 1); rr(col, m - 2.5, y - 2, 5, 13, 2.5);
-  g.textAlign = 'center'; g.font = `800 12px ${getFont}`; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
-  const text = teeter ? 'Sắp đổ!' : A <= .3 ? 'Thăng bằng' : k > 0 ? '◀ Thả bù bên trái' : 'Thả bù bên phải ▶'; g.strokeText(text, x, y - 21); g.fillStyle = hot ? '#ffb0a6' : '#ffffff'; g.fillText(text, x, y - 21);
+  // Thước thủy: bọt khí luôn chạy về phía cao, cũng là phía cần thả bù
+  g.save(); g.translate(x, y); g.scale(u, u);              // u: giữ cỡ thước cố định trên màn hình dù camera lùi xa
+  g.save(); g.rotate(clamp(k, -1, 1) * .05);
+  drawGaugeBar(k, A, hot, w);
+  g.restore();
+  g.textAlign = 'center'; g.font = `800 13px ${getFont}`; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
+  const text = teeter ? 'Sắp đổ!' : A <= .3 ? 'Thăng bằng' : k > 0 ? '◀ Thả bù bên trái' : 'Thả bù bên phải ▶'; g.strokeText(text, 0, -28); g.fillStyle = hot ? '#ffb0a6' : '#ffffff'; g.fillText(text, 0, -28);
+  g.restore(); g.font = `800 14px ${getFont}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
   if (block && block.mode === 'hang' && block.log && block.age > .25 && (block.log === 'heavy' || floors < 6)) { const t = LOGS[block.log].n; g.font = `800 14px ${getFont}`; const X = VW / 2 - cam.x + block.x, Y = groundSY + cam.y + block.y + BH / 2 + (duo ? 50 : 20); g.strokeText(t, X, Y); g.fillStyle = block.log === 'heavy' ? '#ffd34d' : '#fff'; g.fillText(t, X, Y); }
 }
 
@@ -3924,6 +4093,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || (e.target.tagName === 'INPUT')) return;   // đang gõ tên thì không bắt phím
   if (e.code === 'KeyM' && !e.repeat) return toggleMute();
   if (e.code === 'KeyP' && !e.repeat) { if (paused) unpause(); else pause(); return; }
+  if (e.code === 'KeyH' && !e.repeat) { sfx.unlock(); holdLog(); return; }
   if (e.code === 'KeyR' && !e.repeat) { sfx.unlock(); useAim(); return; }
   if (e.code === 'KeyF' && !e.repeat) { sfx.unlock(); if (!paused) shoot(); return; }
   if (e.code !== 'Space') return;
@@ -3946,6 +4116,7 @@ document.addEventListener('visibilitychange', () => { fSum = fN = 0; sfx.sleep(d
 $('form').addEventListener('submit', e => { e.preventDefault(); sfx.unlock(); join(e.submitter && e.submitter.id === 'resume' ? 'resume' : ''); });
 $('trip').addEventListener('click', () => { sfx.unlock(); join('trip'); });
 for (const [id, m] of [['rankHouse', 'td'], ['rankLog', 'xg']]) $(id).addEventListener('click', () => { boardKind = m; FILL.board(); });
+$('logHold').addEventListener('click', e => { sfx.unlock(); holdLog(); if (e.detail) e.currentTarget.blur(); });
 $('timber').addEventListener('click', () => { sfx.unlock(); join('timber'); });
 $('name').addEventListener('input', () => { $('nameErr').textContent = ''; });
 function goHome() {
