@@ -115,7 +115,7 @@
   .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; width: 100%; }
   .survGo { display: block; width: 100%; margin-top: 12px; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 16px; color: #fff; font: 600 14.5px/1.4 var(--font); text-align: left; cursor: pointer; }
   .survGo b { display: block; font-size: 20px; font-weight: 900; } .survGo small { display: block; margin-top: 6px; font-size: 13.5px; font-weight: 800; color: #ffe08a; }
-  #goFlood { background: #1d5f86; } #goSolo { background: #8c2f39; } #survSetup .btn2 { display: block; width: 100%; margin-top: 14px; }
+  #goFlood { background: #1d5f86; } #goDecay { background: #7a4a22; } #goNight { background: #43307c; } #goSolo { background: #8c2f39; } #survSetup .survGo { margin-top: 9px; padding: 10px 14px; line-height: 1.35; } #survSetup .survGo small { margin-top: 3px; } #survSetup .card { padding: 20px 20px 22px; } #survSetup .btn2 { display: block; width: 100%; margin-top: 14px; }
   #cards { background: rgba(8, 12, 30, .62); z-index: 5; padding: 16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   #cards[hidden] { display: none; } #cards .in { margin: auto; width: min(360px, 100%); } #cards h2 { font-size: 27px; font-weight: 900; color: var(--crane); text-shadow: 0 2px 6px rgba(8, 12, 30, .8); } #cards p { margin: 4px 0 12px; font-size: 15px; font-weight: 700; color: #fff; }
   .pick { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 13px; width: 100%; min-height: 84px; margin-top: 10px; padding: 11px 14px; border: 3px solid var(--ink); border-radius: 18px; background: var(--paper); color: var(--ink); font: 700 14.5px/1.35 var(--font); text-align: left; cursor: pointer; box-shadow: 0 5px 0 rgba(8, 12, 30, .55); animation: rise .4s cubic-bezier(.2, 1.2, .4, 1) both; touch-action: manipulation; }
@@ -123,6 +123,7 @@
   .pick .up { display: block; color: #1d6b3a; } .pick .dn { display: block; color: #a3262c; } .pick svg { width: 54px; height: 54px; border-radius: 14px; padding: 9px; background: #1d3a5f; fill: none; stroke: #ffd34d; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   #hud.flood #hearts { display: none !important; } #hud.solo .heart.lost { display: none; }
   body.flood #toast { bottom: calc(84px + env(safe-area-inset-bottom)); } body.flood #side { transform: translateY(-62px); }
+  @media (max-height: 460px) { #survSetup .card { width: min(720px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 12px 18px 14px; } #survSetup h2, #survSetup .note, #survSetup .btn2 { grid-column: 1 / -1; margin: 0 !important; } #survSetup .survGo { margin: 0; padding: 7px 12px; } }
   @media (max-height: 460px) { #cards .in { width: min(760px, 100%); } #pickList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .pick { grid-template-columns: 40px minmax(0, 1fr); gap: 9px; padding: 9px 10px; font-size: 13.5px; } .pick b { font-size: 16px; } .pick svg { width: 40px; height: 40px; padding: 6px; } }
   #duoSetup label { display: block; margin: 12px 0 5px; font-weight: 800; text-align: left; } #duoSetup input { width: 100%; padding: 13px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 700 18px/1 var(--font); text-align: center; user-select: text; -webkit-user-select: text; }
   #duoErr { min-height: 22px; margin-top: 8px; color: #b3261e; font-weight: 700; } #duoSetup .btn, #duoSetup .btn2 { display: block; width: 100%; margin-top: 10px; } #duoSetup .note { margin: 10px 0 14px; } #duoSetup [hidden] { display: none; } #duoSetup .join { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #duoSetup .join .btn2 { margin: 0; padding: 0 6px; } #duoCode { letter-spacing: 3px; } #duoCode::placeholder { letter-spacing: 0; font-size: 15px; }
@@ -134,6 +135,7 @@
   #trip small, #timber small, #duo small, #surv small { display: block; font-size: 13px; font-weight: 600; color: #e6ecfa; }
   .tabs[hidden] { display: none; } .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
   .tabs button { min-height: 44px; border: 2px solid var(--ink); border-radius: 12px; background: none; color: var(--ink); font: 800 15px/1.1 var(--font); cursor: pointer; }
+  #rankTabs { display: flex; flex-wrap: wrap; justify-content: center; } #rankTabs button { flex: 1 1 auto; min-height: 40px; padding: 0 11px; font-size: 14px; white-space: nowrap; }
   .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; }
   .card h3 { margin: 18px 0 8px; font-size: 17px; font-weight: 800; text-align: left; }
   .quest { padding: 9px 0; text-align: left; font-size: 15px; font-weight: 700; line-height: 1.35; }
@@ -282,7 +284,7 @@
     <div class="modes">
       <button id="trip" class="btn2" type="button">Du hành ngắn<small>30 tầng</small></button>
       <button id="timber" class="btn2" type="button">Tháp Cân Bằng<small>Đừng để đổ</small></button>
-      <button id="surv" class="btn2" type="button">Sinh tồn<small>Hai kiểu chơi</small></button>
+      <button id="surv" class="btn2" type="button">Sinh tồn<small>Bốn kiểu chơi</small></button>
       <button id="duo" class="btn2" type="button">Đấu hai người<small>1 hoặc 2 máy</small></button>
     </div>
   </form>
@@ -322,7 +324,7 @@
 <div id="board" class="screen panel" hidden>
   <div class="card" role="dialog" aria-labelledby="boardTitle">
     <h2 id="boardTitle">Bảng xếp hạng</h2>
-    <div class="tabs"><button id="rankHouse" type="button">Hành trình</button><button id="rankLog" type="button">Tháp Cân Bằng</button></div>
+    <div id="rankTabs" class="tabs"></div>
     <ol id="boardList" class="rows"></ol>
     <p id="netNote" class="note" aria-live="polite" hidden></p>
     <a id="seeAll" class="btn2" target="_blank" rel="noopener" hidden>Lấy điểm mới từ bảng chung</a><br>
@@ -365,8 +367,10 @@
   <div class="card" role="dialog" aria-labelledby="survTitle">
     <h2 id="survTitle">Sinh tồn</h2>
     <p class="note" style="margin:6px 0 0">Mỗi ván bắt đầu ở một thời đại khác nhau.</p>
-    <button id="goFlood" class="survGo" type="button"><b>Nước Dâng</b>Nước đuổi theo chân tháp. Xây nhanh hơn nước, Perfect đẩy nước lùi. Nước chạm nóc là thua.<small id="floodBest"></small></button>
-    <button id="goSolo" class="survGo" type="button"><b>Một Mạng</b>Trượt một lần là hết. Cứ 5 tầng được chọn một thẻ để đổi luật cho mình.<small id="soloBest"></small></button>
+    <button id="goFlood" class="survGo" type="button"><b>Nước Dâng</b>Xây nhanh hơn nước. Perfect đẩy nước lùi, nước chạm nóc là thua.<small id="floodBest"></small></button>
+    <button id="goDecay" class="survGo" type="button"><b>Tháp Mòn</b>Tầng dưới cùng vỡ dần, tháp sụt xuống. Perfect được đai thép, hết tầng là thua.<small id="decayBest"></small></button>
+    <button id="goNight" class="survGo" type="button"><b>Đêm Quái</b>Ngày xây, đêm chạm vào quái để bắn, đừng để nó gặm nóc. Có 3 mạng.<small id="nightBest"></small></button>
+    <button id="goSolo" class="survGo" type="button"><b>Một Mạng</b>Trượt một lần là hết. Cứ 5 tầng chọn một thẻ.<small id="soloBest"></small></button>
     <button class="btn2" type="button" data-close>Đóng</button>
   </div>
 </div>
@@ -443,7 +447,7 @@ const eraOf = floor => Math.max(0, Math.min(ERAS.length - 1, Math.floor(floor / 
 /* Du hành ngắn: TRIP_ERAS thời đại liên tiếp, bắt đầu ở giữa dòng thời gian. Số tầng vẫn đếm từ 0 nên độ khó như đầu hành trình,
    chỉ hình ảnh là dời đi eraBase thời đại. eraAt dùng cho ván đang chơi, eraOf dùng cho kỷ lục và bảng xếp hạng. */
 const TRIP_ERAS = 3, TRIP_LEN = TRIP_ERAS * ERA_SIZE;
-let surv = '';                       // sinh tồn: '' | 'flood' nước dâng | 'solo' một mạng
+const SURV_MODES = ['flood', 'decay', 'night', 'solo']; let surv = '', sunk = 0;      // chế độ sinh tồn; sunk: số tầng tháp đã sụt xuống (Tháp Mòn)
 let trip = false, eraBase = 0, won = false, duo = false, timber = false;      // duo: hai người một máy, đi tiếp mọi thời đại kể từ eraBase
 const eraAt = floor => duo || surv ? Math.min(ERAS.length - 1, eraBase + Math.max(0, Math.floor(floor / ERA_SIZE))) : trip ? Math.min(eraBase + TRIP_ERAS - 1, eraBase + Math.max(0, Math.floor(floor / ERA_SIZE))) : eraOf(floor);
 const eraStart = era => ERAS[era][0] - eraBase * ERA_SIZE;            // tầng của ván này mà thời đại bắt đầu
@@ -835,8 +839,8 @@ const best = { score: +store.get('score') || 0, floors: +store.get('floors') || 
 
 /* Độ cao: hành trình thì tầng nào cũng cao BH; Tháp Cân Bằng có khối cao thấp khác nhau nên mỗi khối nhớ độ cao chân của nó (up) */
 const tall = b => b && b.log && LOGS[b.log].h || BH;
-const upAt = i => { if (!timber || i <= 0) return i * BH; const n = tower.length; if (i < n) return tower[i].up ?? i * BH; const t = tower[n - 1]; return (t ? (t.up ?? (n - 1) * BH) + tall(t) : 0) + (i - n) * BH; };
-const floorAt = y => { if (!timber || y <= 0) return y / BH; const n = tower.length; if (y >= upAt(n)) return n + (y - upAt(n)) / BH; let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (upAt(m) <= y) a = m; else b = m - 1; } return a + (y - upAt(a)) / tall(tower[a]); };
+const upAt = i => { if (!timber || i <= 0) return (i - sunk) * BH; const n = tower.length; if (i < n) return tower[i].up ?? i * BH; const t = tower[n - 1]; return (t ? (t.up ?? (n - 1) * BH) + tall(t) : 0) + (i - n) * BH; };
+const floorAt = y => { if (!timber || y <= 0) return y / BH + sunk; const n = tower.length; if (y >= upAt(n)) return n + (y - upAt(n)) / BH; let a = 0, b = n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (upAt(m) <= y) a = m; else b = m - 1; } return a + (y - upAt(a)) / tall(tower[a]); };
 const topY = () => -upAt(floors);
 const last8 = () => floors < LAST_FROM ? 0 : Math.min(1, LAST_JUMP + (1 - LAST_JUMP) * (floors - LAST_FROM) / LAST_SPAN);
 let hard = 0;                        // độ khó thời đại cuối đang áp dụng, 0..1, chuyển mượt
@@ -844,7 +848,7 @@ let hard = 0;                        // độ khó thời đại cuối đang á
 /* Tháp lắc: độ dịch ngang theo độ cao h (tính bằng tầng).
    Vẽ và va chạm CÙNG dùng hàm này nên hình và hitbox luôn trùng nhau. */
 let lean = 0;                        // Tháp Cân Bằng: độ nghiêng của nóc tháp vì lệch trọng tâm
-const sway = h => ((swayAmp + boat) * Math.sin(swayPhase) + lean) * Math.pow(Math.max(0, h) / Math.max(nEff, 4), 1.5);
+const sway = h => ((swayAmp + boat) * Math.sin(swayPhase) + lean) * Math.pow(Math.max(0, h - sunk) / Math.max(nEff - sunk, 4), 1.5);
 const topW = () => floors ? tower[floors - 1].deck || tower[floors - 1].wd : BW;
 let lastSpecial = 0;
 const topX = () => (floors ? tower[floors - 1].x : 0) + sway(floors);
@@ -919,7 +923,7 @@ function showResume() {
 /* Chế độ chơi: '' hành trình đầy đủ, 'trip' du hành ngắn, 'duo' đấu hai người, 'timber' tháp cân bằng, 'duolog' đấu tháp cân bằng */
 let eraBase0 = -1;
 function setMode(mode) {
-  surv = mode === 'flood' || mode === 'solo' ? mode : ''; document.body.classList.toggle('flood', surv === 'flood'); trip = mode === 'trip'; duo = mode === 'duo' || mode === 'duolog'; timber = mode === 'timber' || mode === 'duolog'; eraBase = 0; document.body.classList.toggle('timber', timber);
+  surv = SURV_MODES.includes(mode) ? mode : ''; document.body.classList.toggle('flood', surv !== '' && surv !== 'solo'); document.body.classList.toggle('night', surv === 'night'); trip = mode === 'trip'; duo = mode === 'duo' || mode === 'duolog'; timber = mode === 'timber' || mode === 'duolog'; eraBase = 0; document.body.classList.toggle('timber', timber);
   if (!duo && net) leaveRoom();
   if (duo) { eraBase = Math.floor(Math.random() * 14); return; }
   if (surv) { const old = eraBase0; do eraBase = Math.floor(Math.random() * 14); while (eraBase === old); eraBase0 = eraBase; return; }
@@ -938,7 +942,7 @@ function join(mode = '') {                                 // nhập tên xong m
   if (state === 'start') {
     const saved = mode === 'resume' && readRun();
     if (saved) restoreRun(saved);
-    else if (mode === 'trip' || mode === 'timber' || mode === 'flood' || mode === 'solo' || trip || duo || timber || surv) { setMode(mode === 'resume' ? '' : mode); reset(); }
+    else if (mode === 'trip' || mode === 'timber' || SURV_MODES.includes(mode) || trip || duo || timber || surv) { setMode(mode === 'resume' ? '' : mode); reset(); }
   }
   begin();
 }
@@ -954,7 +958,7 @@ function begin() {
   banner = { name: resumed ? `Chơi tiếp, tầng ${floors}` : ERAS[eraBase][1], sub: MEMORIES[eraAt(floors)], note: TRAITS[eraGroup(eraAt(floors))], t: 0 };
   if (duo) { banner.sub = `${turnName()} thả trước. Ai làm ${timber ? 'tháp sập' : 'đổ'} thì thua!`; if (timber) banner.name = 'Đấu Tháp Cân Bằng'; banner.note = `Mỗi lượt có ${net ? NET_TIME : DUO_TIME} giây`; }
   if (timber && !duo) banner = { name: 'Tháp Cân Bằng', sub: 'Không cắt phần thừa, hãy giữ tháp thăng bằng', note: 'Tháp nghiêng bên nào, thả bù bên kia', t: 0 }; if (timber) toast(NATURE_TEXT[kindOf(eraBase)].replace(/:.*/, ':'), /:/.test(NATURE_TEXT[kindOf(eraBase)]) ? NATURE_TEXT[kindOf(eraBase)].replace(/.*?: /, '') : '');
-  if (surv) banner = { name: SURV_NAME[surv], sub: surv === 'flood' ? 'Xây nhanh hơn nước, Perfect đẩy nước lùi' : 'Trượt một lần là hết, chắc tay nhé', note: surv === 'flood' ? `${ERAS[eraBase][1]}: ${fluidOf(eraBase).n}` : 'Cứ 5 tầng được chọn một thẻ', t: 0 };
+  if (surv) banner = { name: SURV_NAME[surv], ...{ flood: { sub: 'Xây nhanh hơn nước, Perfect đẩy nước lùi', note: `${ERAS[eraBase][1]}: ${fluidOf(eraBase).n}` }, decay: { sub: 'Tầng dưới cùng vỡ dần, xây bù cho kịp', note: WRECK[kindOf(eraBase)][0] }, night: { sub: 'Ban ngày xây nhanh, ban đêm giữ nóc nhà', note: `Đêm xuống ở tầng ${NIGHT_FROM}` }, solo: { sub: 'Trượt một lần là hết, chắc tay nhé', note: 'Cứ 5 tầng được chọn một thẻ' } }[surv], t: 0 };
   if (meta.gift && !resumed && !duo && !timber && !surv) { wide += meta.gift; toast('Quà nhiệm vụ:', `${meta.gift} tầng đầu dễ Perfect hơn`); meta.gift = 0; saveMeta(); }
 }
 
@@ -1017,7 +1021,7 @@ function land(x) {
     lost.push(piece); slash(tx + dir * half, sy, dir); sfx.chop(); debris(tx + dir * half, sy - BH / 2, 5);
   }
   const triple = perfect && (combo + 1) % 3 === 0, extra = nf.special === 'grow';
-  const more = (perfect ? Math.min(GROW_MAX, GROW + GROW_COMBO * combo) * (1 - last8() * LAST_GROW) * (duo ? .25 : surv === 'solo' ? .25 : surv ? .6 : 1) + perk.grow : 0) + (triple && !duo ? TRIPLE : 0) + (extra ? BALCONY : 0);
+  const more = (perfect ? Math.min(GROW_MAX, GROW + GROW_COMBO * combo) * (1 - last8() * LAST_GROW) * (duo ? .25 : surv === 'solo' || surv === 'night' ? .25 : surv ? .6 : 1) + perk.grow : 0) + (triple && !duo ? TRIPLE : 0) + (extra ? BALCONY : 0);
   if (more) widen(nf, Math.min(WIDE_MAX, nf.wd + more));
   if (extra) nf.balc = true;
   if (triple || extra) nf.edge = 0;
@@ -1248,7 +1252,7 @@ function stepGuest(dt) {
   if (guest) {
     moveGuest(dt);
     if (guest.sx < -60 || guest.sx > VW + 60 || guest.sy < -60) { guest = null; guestIn = rand(...GUEST_GAP); }
-  } else if (state === 'play' && !duo && floors >= 2 && (guestIn -= dt) <= 0) spawnGuest();
+  } else if (state === 'play' && !duo && !isNight() && floors >= 2 && (guestIn -= dt) <= 0) spawnGuest();
 
   if (!shot) return;
   if (!guest || guest.hit) { shot = null; return; }
@@ -1294,8 +1298,11 @@ const HOME = ONLINE ? location.origin + location.pathname : 'https://claude.ai/a
 const keyOf = n => n.normalize('NFC').toLocaleLowerCase('vi');
 const nfmt = n => n.toLocaleString('vi-VN');
 const sane = raw => Array.isArray(raw) ? raw.filter(e => e && typeof e.n === 'string' && cleanName(e.n) && e.s > 0 && e.f > 0).map(e => ({ n: cleanName(e.n), s: Math.floor(e.s), f: Math.floor(e.f), via: !!e.via })) : [];
-let ranking = [], logRank = [], rivals = [], duel = null, boardKind = 'td';      // 'td' hành trình, 'xg' tháp cân bằng
-const boardOf = m => m === 'xg' ? logRank : ranking, playing = () => timber ? 'xg' : 'td';
+// Mỗi chế độ một bảng; mã hai chữ này cũng là cột "Chế độ" trong Google Sheet nên không được đổi
+const BOARDS = { td: 'Hành trình', dn: 'Du hành ngắn', xg: 'Tháp Cân Bằng', nd: 'Nước Dâng', tm: 'Tháp Mòn', dq: 'Đêm Quái', mm: 'Một Mạng' }, SURV_BOARD = { flood: 'nd', decay: 'tm', night: 'dq', solo: 'mm' };
+let ranking = [], logRank = [], rivals = [], duel = null, boardKind = 'td'; const moreRank = { dn: [], nd: [], tm: [], dq: [], mm: [] };
+const boardOf = m => m === 'xg' ? logRank : moreRank[m] || ranking, playing = () => timber ? 'xg' : trip ? 'dn' : surv ? SURV_BOARD[surv] : 'td';
+for (const m in moreRank) try { moreRank[m].push(...sane(JSON.parse(store.get('board-' + m) || '[]'))); } catch { /* như trên */ }
 try { logRank = sane(JSON.parse(store.get('boardLog') || '[]')); } catch { /* như trên */ }
 try { ranking = sane(JSON.parse(store.get('board') || '[]')); } catch { /* dữ liệu hỏng thì bắt đầu bảng mới */ }
 function addScore(n, sc, f, via, m = 'td') {
@@ -1305,7 +1312,7 @@ function addScore(n, sc, f, via, m = 'td') {
   else if (old) { if (sc > old.s) Object.assign(old, { n, s: sc, via }); old.f = Math.max(old.f, f); }
   else list.push({ n, s: sc, f, via });
   list.sort((a, b) => b.s - a.s || b.f - a.f); list.length = Math.min(list.length, 30);
-  store.set(m === 'xg' ? 'boardLog' : 'board', JSON.stringify(list));
+  store.set(m === 'xg' ? 'boardLog' : moreRank[m] ? 'board-' + m : 'board', JSON.stringify(list));
 }
 const encodeName = n => [...new TextEncoder().encode(n)].map(b => b.toString(16).padStart(2, '0')).join('');
 function decodeName(h) {
@@ -1358,7 +1365,8 @@ function markSent(n, sc, m = 'td') {
    Mỗi tên trên máy này có một mã ngẫu nhiên, gửi kèm điểm và dùng để vào lại phòng đấu. Bảng chung tính theo tên: trùng tên là một dòng, giữ điểm cao nhất. */
 let remote = null, syncedAt = 0, netState = '';            // netState: '' | 'busy' | 'ok' | 'fail'
 const tidy = b => ({ day: count(b && b.day), total: count(b && b.total), rank: count(b && b.rank), up: sane([b && b.up])[0] || null, top: sane((b && Array.isArray(b.top) ? b.top : []).map(q => q && ({ n: q.n, s: q.s, f: q.f, via: !q.me }))).slice(0, 20) });
-if (ONLINE) try { const d = JSON.parse(store.get('remote') || 'null'); if (d) remote = { td: tidy(d.td), xg: d.xg ? tidy(d.xg) : null, who: String(d.who || '') }; } catch { /* chưa có thì đợi mạng */ }
+const readBoards = (d, who) => { const o = { who }; for (const m in BOARDS) o[m] = d[m] ? tidy(d[m]) : null; return o; };      // null: máy chủ chưa có bảng này
+if (ONLINE) try { const d = JSON.parse(store.get('remote') || 'null'); if (d) remote = readBoards(d, String(d.who || '')); } catch { /* chưa có thì đợi mạng */ }
 let ids = {};
 try { const o = JSON.parse(store.get('ids') || '{}'); if (o && typeof o === 'object') ids = o; } catch { /* tạo mới khi cần */ }
 function idOf(n) {
@@ -1371,8 +1379,8 @@ async function call(body) {                                // text/plain để t
   finally { clearTimeout(t); }
 }
 const unsent = m => { const n = player || cleanName($('name').value), e = n && boardOf(m).find(q => keyOf(q.n) === keyOf(n)); return e && !e.via && e.s > count(sent[sentKey(e.n, m)]) ? e : null; };
-/* Bảng còn điểm chưa gửi. Điểm Tháp Cân Bằng chỉ gửi khi máy chủ đã có bảng này: mã Google Sheet cũ sẽ ghi nhầm sang bảng hành trình. */
-const waiting = () => unsent('td') ? 'td' : remote && remote.xg && unsent('xg') ? 'xg' : '';
+/* Bảng còn điểm chưa gửi, ưu tiên chế độ vừa chơi. Ngoài hành trình thì chỉ gửi khi máy chủ đã có bảng đó: mã Google Sheet cũ sẽ ghi nhầm sang bảng hành trình. */
+const waiting = () => [playing(), ...Object.keys(BOARDS)].find(m => (m === 'td' || remote && remote[m]) && unsent(m)) || '';
 let syncing = false, again = false;
 /* Gửi điểm chưa gửi (nếu có) rồi nhận bảng mới. Mất mạng thì điểm vẫn nằm trên máy và được gửi ở lần sau. */
 async function sync() {
@@ -1381,16 +1389,16 @@ async function sync() {
   syncing = true; netState = 'busy'; refreshBoards();
   try {
     let more = true;
-    for (let i = 0; i < 4 && more; i++) {
+    for (let i = 0; i < 9 && more; i++) {
       const m = waiting(), e = m && unsent(m), who = e ? e.n : player || cleanName($('name').value);
       const d = await call({ id: who ? idOf(who) : '', n: who, ...(e ? { s: e.s, f: e.f, m, d: 0 } : {}) });
       if (e) {
         if (!d.saved) { if (d.wait) throw new Error('wait'); markSent(e.n, e.s, m); }        // máy chủ từ chối hẳn thì không gửi lại mãi
         else markSent(e.n, e.s, m);
       }
-      remote = { td: tidy(d.td), xg: d.xg ? tidy(d.xg) : null, who: keyOf(who || '-') }; store.set('remote', JSON.stringify({ ...remote, td: pack(remote.td), xg: remote.xg && pack(remote.xg) }));
+      remote = readBoards(d, keyOf(who || '-')); const keep = { who: remote.who }; for (const k in BOARDS) keep[k] = remote[k] && pack(remote[k]); store.set('remote', JSON.stringify(keep));
       // điểm cao nhất máy chủ đang giữ cho mã của mình, kể cả khi máy này đã mất dữ liệu
-      for (const k of ['td', 'xg']) { const q = sane([d[k] && d[k].best])[0], mine = q && who && keyOf(q.n) === keyOf(who); if (mine) { addScore(who, q.s, q.f, false, k); markSent(who, q.s, k); } }
+      for (const k in BOARDS) { const q = sane([d[k] && d[k].best])[0], mine = q && who && keyOf(q.n) === keyOf(who); if (mine) { addScore(who, q.s, q.f, false, k); markSent(who, q.s, k); } }
       more = !!waiting();
     }
     netState = 'ok'; syncedAt = Date.now();
@@ -1399,7 +1407,7 @@ async function sync() {
   if (again) { again = false; if (waiting()) sync(); }
 }
 const pack = b => ({ ...b, top: b.top.map(({ n, s, f, via }) => ({ n, s, f, me: !via })) });
-function refreshBoards() { if (state === 'over' && !trip && !duo && !surv) showRank(); if (!$('board').hidden) FILL.board(); }
+function refreshBoards() { if (state === 'over' && !duo) showRank(); if (!$('board').hidden) FILL.board(); }
 /* Danh sách để hiển thị: [tên, điểm, tầng, hạng thật, có phải mình]. Không có mạng thì dùng bảng trên máy. */
 function view(m = playing()) {
   const who = player || cleanName($('name').value), me = keyOf(who), local = boardOf(m), b = remote && remote[m];
@@ -1419,11 +1427,11 @@ function sheetLink(e) { return `${SHEET_URL}?m=td&d=0&n=${encodeURIComponent(e.n
 function showSend(mine, fresh) {
   if (ONLINE) {
     const m = playing(), late = mine && mine.s > count(sent[sentKey(mine.n, m)]), b = remote && remote[m], at = view().find(e => e.me);
-    $('send').hidden = true; $('sent').hidden = !mine || !netState || (m === 'xg' && netState === 'ok' && !b); $('resend').hidden = !(late && netState === 'fail');
+    $('send').hidden = true; $('sent').hidden = !mine || !netState || (m !== 'td' && netState === 'ok' && !b); $('resend').hidden = !(late && netState === 'fail');
     $('sentText').textContent = late ? (netState === 'fail' ? 'Chưa lưu được điểm. Game sẽ tự gửi lại khi có mạng.' : 'Đang lưu điểm lên bảng chung…') : at && b && b.total ? `Đã lưu. Bạn đứng hạng ${nfmt(at.rank)} trên ${nfmt(Math.max(b.total, at.rank))} người.` : 'Đã lưu điểm lên bảng chung.';
     return;
   }
-  const on = !!(SHEET_URL && mine && !timber), done = on && count(sent[sentKey(mine.n)]) >= mine.s;
+  const on = !!(SHEET_URL && mine && playing() === 'td'), done = on && count(sent[sentKey(mine.n)]) >= mine.s;
   $('send').hidden = !on || done; $('sent').hidden = !done;
   if (!on) return;
   $('send').href = $('resend').href = sheetLink(mine);
@@ -1432,7 +1440,7 @@ function showSend(mine, fresh) {
 }
 const myBest = () => boardOf(playing()).find(e => keyOf(e.n) === keyOf(player));
 function lineUp() {
-  const list = trip || duo || surv ? [] : view(); if (!trip && !duo && !timber && !surv && ONLINE && duel && !list.some(e => keyOf(e.n) === keyOf(duel.n))) list.push({ ...duel });
+  const list = duo ? [] : view(); if (!duo && playing() === 'td' && ONLINE && duel && !list.some(e => keyOf(e.n) === keyOf(duel.n))) list.push({ ...duel });
   rivals = list.filter(e => keyOf(e.n) !== keyOf(player)).map(e => ({ ...e, passed: resumed && score > e.s })).sort((a, b) => a.s - b.s);
 }
 /* Đang chơi: báo người kế tiếp cần đuổi, và ăn mừng khi vượt mặt */
@@ -1446,7 +1454,7 @@ function chase() {
   const next = rivals.find(e => !e.passed);
   $('eraChase').textContent = next ? `Đuổi ${next.n}: còn ${nfmt(next.s - score + 1)}` : rivals.length ? 'Đang dẫn đầu' : '';
 }
-const facing = () => duel && !timber && !surv && keyOf(duel.n) !== keyOf(player);
+const facing = () => duel && playing() === 'td' && keyOf(duel.n) !== keyOf(player);
 function showRank() {
   const list = view(), i = list.findIndex(e => e.me), up = list[i - 1], out = [];
   if (resumed) out.push('Ván chơi tiếp chỉ tính kỷ lục của bạn, không lên bảng xếp hạng.');
@@ -1460,19 +1468,19 @@ function showRank() {
   $('dare').textContent = facing() ? `Gửi điểm lại cho ${duel.n}` : 'Thách bạn bè';
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
-function row(e, i, me) {
+function row(e, i, me, kind = playing()) {
   const li = el('li', me ? 'me' : '', ''), mid = el('div', '', '');
-  mid.append(el('b', '', e.n), el('small', '', `${e.f} tầng, ${ERAS[eraOf(e.f - 1)][1]}`));
+  mid.append(el('b', '', e.n), el('small', '', `${e.f} tầng${kind === 'td' || kind === 'xg' ? `, ${ERAS[eraOf(e.f - 1)][1]}` : ''}`));
   li.append(el('span', 'pos', i + 1), mid, el('strong', '', nfmt(e.s))); return li;
 }
 const FILL = {
-  survSetup() { for (const k of ['flood', 'solo']) $(k + 'Best').textContent = survBest[k].f ? `Kỷ lục: tầng ${survBest[k].f}, ${nfmt(survBest[k].s)} điểm` : 'Chưa có kỷ lục'; },
+  survSetup() { for (const k of SURV_MODES) $(k + 'Best').textContent = survBest[k].f ? `Kỷ lục: tầng ${survBest[k].f}, ${nfmt(survBest[k].s)} điểm` : 'Chưa có kỷ lục'; },
   board() {
-    const list = $('boardList'), m = boardKind, rows = view(m), far = remote && remote[m]; $('rankHouse').setAttribute('aria-pressed', m === 'td'); $('rankLog').setAttribute('aria-pressed', m === 'xg'); list.textContent = '';
-    $('seeAll').hidden = !SHEET_URL || ONLINE || m === 'xg'; $('netNote').hidden = !ONLINE; if (ONLINE) $('netNote').textContent = netState === 'busy' ? 'Đang lấy bảng mới nhất…' : netState === 'fail' ? 'Không kết nối được, đây là bảng lần trước.' : far ? `${nfmt(far.total)} người trên bảng.` : remote && m === 'xg' ? 'Bảng chung Tháp Cân Bằng chưa bật, đây là điểm trên máy này.' : ''; else if (m === 'xg') { $('netNote').hidden = false; $('netNote').textContent = 'Đây là điểm trên máy này. Bảng chung Tháp Cân Bằng có ở trang GitHub của game.'; }
+    const list = $('boardList'), m = boardKind, rows = view(m), far = remote && remote[m]; document.querySelectorAll('#rankTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); list.textContent = '';
+    $('seeAll').hidden = !SHEET_URL || ONLINE || m !== 'td'; $('netNote').hidden = !ONLINE; if (ONLINE) $('netNote').textContent = netState === 'busy' ? 'Đang lấy bảng mới nhất…' : netState === 'fail' ? 'Không kết nối được, đây là bảng lần trước.' : far ? `${nfmt(far.total)} người trên bảng.` : remote && m !== 'td' ? `Bảng chung ${BOARDS[m]} chưa bật, đây là điểm trên máy này.` : ''; else if (m !== 'td') { $('netNote').hidden = false; $('netNote').textContent = `Đây là điểm trên máy này. Bảng chung ${BOARDS[m]} có ở trang GitHub của game.`; }
     if (SHEET_URL) $('seeAll').href = SHEET_URL;
     if (!rows.length) list.append(el('p', 'note', 'Chưa có ai trên bảng. Chơi một ván để ghi tên đầu tiên.'));
-    rows.forEach((e, i) => { if (i < (ONLINE ? 20 : 10) || e.me || (rows[i + 1] && rows[i + 1].me)) list.append(row(e, e.rank - 1, e.me)); });
+    rows.forEach((e, i) => { if (i < (ONLINE ? 20 : 10) || e.me || (rows[i + 1] && rows[i + 1].me)) list.append(row(e, e.rank - 1, e.me, m)); });
   },
   quests() {
     const box = $('questList'); box.textContent = '';
@@ -1511,9 +1519,9 @@ function tripOver() {
   tripBest.s = Math.max(tripBest.s, score); tripBest.f = Math.max(tripBest.f, floors); if (won) tripBest.w++;
   store.set('trip', JSON.stringify(tripBest));
   progress('game', 1, 0); saveMeta();
-  $('rank').textContent = won ? `Bạn đã đi qua ${names[0]}, ${names[1]} và ${names[2]}.` : `Còn ${TRIP_LEN - floors} tầng nữa là về đích.`; $('rank').hidden = false;
-  $('mini').textContent = ''; showSend(null, false);
+  addScore(player, score, Math.max(1, floors), false, 'dn'); showRank();
   showOver(won ? `${player} về đích rồi!` : `${player} hết mạng rồi!`, record && 'Kỷ lục Du hành ngắn', `Kỷ lục Du hành ngắn: ${nfmt(tripBest.s)} điểm`);
+  $('oLine').textContent = won ? `Bạn đã đi qua ${names[0]}, ${names[1]} và ${names[2]}.` : `Còn ${TRIP_LEN - floors} tầng nữa là về đích.`; $('oLine').hidden = false; sync();
   if (won) sfx.bell(6); else sfx.over();
 }
 function showOver(title, record, bestText) {
@@ -1547,7 +1555,7 @@ function gameOver(win = false) {                           // win: vừa thắp 
 }
 
 function hud() {
-  $('floors').textContent = trip ? `${floors}/${TRIP_LEN}` : floors; $('score').textContent = duo ? `${pair.set[0]}-${pair.set[1]}` : score.toLocaleString('vi-VN'); $('scoreTag').textContent = duo ? 'Tỉ số' : 'Điểm'; $('hud').classList.toggle('duo', duo); $('hud').classList.toggle('flood', surv === 'flood'); $('hud').classList.toggle('solo', surv === 'solo'); showLogs();
+  $('floors').textContent = trip ? `${floors}/${TRIP_LEN}` : floors; $('score').textContent = duo ? `${pair.set[0]}-${pair.set[1]}` : score.toLocaleString('vi-VN'); $('scoreTag').textContent = duo ? 'Tỉ số' : 'Điểm'; $('hud').classList.toggle('duo', duo); $('hud').classList.toggle('flood', surv === 'flood' || surv === 'decay'); $('hud').classList.toggle('solo', surv === 'solo'); showLogs();
   $('hud').classList.toggle('tight', score >= 100000 && winW < 520 || winW < 380 && (score >= 10000 || floors >= 100)); $('combo').textContent = '×' + combo; $('combo').classList.toggle('on', combo > 0);
   document.querySelectorAll('.heart').forEach((h, i) => h.classList.toggle('lost', i >= lives));
   const era = eraAt(floors), next = trip && era === eraBase + TRIP_ERAS - 1 ? null : ERAS[era + 1];
@@ -1980,8 +1988,7 @@ function drawGround(night) {
   const y = -0.5, L = cam.x - VW / 2 - 40, W = VW + 80;
   if (groundSY + cam.y - 90 > VH) return;
   const n = (h, k = .62) => rgb(mix(hex(h), NIGHT, night * k));
-  if (eraBase >= 6) { drawPad(n, y, L, W); return; }
-  const art = artOf(kindOf(eraBase));
+  const here = surv === 'decay' ? eraAt(floors) : eraBase, art = artOf(kindOf(here)); if (eraBase >= 6 && !(surv === 'decay' && art)) { drawPad(n, y, L, W); return; }
   if (art) {                                               // mặt đất cắt từ chính bức tranh
     paintArt(art, 0, y, L, W, art.height - ART_BASE);
     if (night > 0) rect(`rgba(13,20,52,${night * .5})`, L, y, W, 300); g.fillStyle = n('#b9b3a6'); box((floors ? tower[0].x : 0) - 84, y, 168, 12, 3); return;
@@ -2531,7 +2538,7 @@ function drawJoy() {
     const pop = (1 + 2.2 * (inn - 1) ** 3 + 1.2 * (inn - 1) ** 2) * out;          // bật ra hơi quá đà rồi thu lại
     if (pop <= .01) continue;
     const d0 = sway(i), d1 = sway(i + 1), speed = 8 + Math.min(t.hype, 6) * .7;
-    g.save(); g.transform(1, 0, -(d1 - d0) / BH, 1, t.x + d0, -i * BH);
+    g.save(); g.transform(1, 0, -(d1 - d0) / BH, 1, t.x + d0, -(i - sunk) * BH);
     FOLK[t.era].forEach((f, k) => {
       const a = u * speed + k * 1.3, jump = calm ? 0 : Math.abs(Math.sin(a)) * 9, x = k ? 25 : -25;
       g.fillStyle = 'rgba(15,20,45,.28)'; g.beginPath(); g.ellipse(x, -3, 11 - jump * .4, 2.6, 0, 0, 7); g.fill();
@@ -2552,7 +2559,7 @@ function drawJoy() {
 }
 
 function drawTower(night) {
-  const first = Math.max(0, Math.floor(floorAt(cam.y - (VH - groundSY))) - 1);
+  const first = Math.max(surv === 'decay' ? Math.floor(sunk + .001) : 0, Math.floor(floorAt(cam.y - (VH - groundSY))) - 1);
   const end = Math.min(floors, Math.ceil(floorAt(groundSY + cam.y)) + 1);          // tầng cao hơn mép trên màn hình thì khỏi vẽ
   for (let i = first; i < end; i++) {
     const t = tower[i], d0 = sway(i), d1 = sway(i + 1), H = tall(t);
@@ -2820,20 +2827,20 @@ function render(skipBack) {
   }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
   const zoom = timber ? calm ? 1 : 1 - .16 * fallView : slowMo > 0 && !calm ? 1 + .045 * Math.sin(Math.PI * clamp(slowMo / SLOWMO, 0, 1)) : 1;       // phóng nhẹ quanh nóc tháp lúc thót tim
-  g.setTransform(scale, 0, 0, scale, 0, 0); drawWind();
+  g.setTransform(scale, 0, 0, scale, 0, 0); if (surv === 'night') drawDusk(night); drawWind();
   if (zoom !== 1) { g.translate(VW / 2, VH * .7); g.scale(zoom, zoom); g.translate(-VW / 2, -VH * .7); }
   const k = calm ? 0 : shake * shake * 9;
   g.translate(VW / 2 - cam.x + Math.sin(time * 71) * k, groundSY + cam.y + Math.cos(time * 83) * k);
-  drawGround(night); drawMast(night); drawFlags(); drawTower(night); drawFeel(); drawMarks(); drawCrown(); drawJoy();
+  drawGround(night); drawMast(night); drawFlags(); if (surv === 'decay') { g.save(); g.beginPath(); g.rect(cam.x - VW / 2 - 60, -1e5, VW + 120, 1e5); g.clip(); drawTower(night); drawDecay(); g.restore(); } else drawTower(night); drawFeel(); drawMarks(); drawCrown(); drawJoy();
   if (timber) { drawHangers(night); drawCat(night); } else drawLodger();
   drawAxis(); drawWideZone(); drawAim(); if (!ghosted()) drawCrane(night); drawGun(night);
   for (const b of lost) drawLoose(b, night);
   if (block && !ghosted()) drawLoose(block, night);
   drawTrial(); drawTurn();
   if (block && block.mode === 'hang' && goldHour > 0) drawHour(block);
-  if (surv === 'flood') drawFlood(night);
+  if (surv === 'flood') drawFlood(night); else if (surv === 'night') drawNight();
   drawGuest(); drawSlashes(); drawFx();
-  g.setTransform(scale, 0, 0, scale, 0, 0); if (surv === 'flood') drawFloodBar(); drawVeil(); if (timber) drawOmen(); drawGauge(); drawBanner();
+  g.setTransform(scale, 0, 0, scale, 0, 0); if (surv && surv !== 'solo') drawSurvBar(); drawVeil(); if (timber) drawOmen(); drawGauge(); drawBanner();
 }
 
 /* ---------- Phong cảnh 12 thời đại bổ sung ---------- */
@@ -3846,7 +3853,7 @@ function drawGaugeBar(k, A, hot, w) {                      // vẽ quanh gốc t
 /* Thanh cân bằng ở HUD, và viền đỏ khi nguy hiểm */
 function drawGauge() {
   if (!timber || (state !== 'play' && state !== 'ending')) return;
-  const k = clamp(tiltNow, -1, 1), A = Math.abs(k), hot = A > LOG_WARN, w = 188, u = VW / winW, x = VW / 2 + (u > 1.35 ? 84 + 135 * u : 0), y = VH - 26 * u, beat = calm ? .8 : .55 + .45 * Math.sin(time * 7), col = hot ? '#ff5a4a' : A > .3 ? '#ffc531' : '#5fe08a';
+  const k = clamp(tiltNow, -1, 1), A = Math.abs(k), hot = A > LOG_WARN, w = 188, u = VW / winW, x = VW / 2 + (winW > winH && u > 1.35 ? 84 + 135 * u : 0), y = VH - 26 * u, beat = calm ? .8 : .55 + .45 * Math.sin(time * 7), col = hot ? '#ff5a4a' : A > .3 ? '#ffc531' : '#5fe08a';
   if (hot) { const a = clamp((A - LOG_WARN) / .3, .35, 1) * beat; for (const [i, q] of [[0, .3], [1, .5], [2, .85]]) { const e = 18 - i * 6; g.strokeStyle = `rgba(255,50,40,${a * q * .7})`; g.lineWidth = e; g.strokeRect(e / 2, e / 2, VW - e, VH - e); } }
   if (rescue) {                                            // màn cứu tháp: tối bốn góc, thanh giờ chạy
     const q = g.createRadialGradient(VW / 2, VH * .5, VH * .22, VW / 2, VH * .5, VH * .62); q.addColorStop(0, 'rgba(60,8,20,0)'); q.addColorStop(1, 'rgba(60,8,20,.62)'); rect(q, 0, 0, VW, VH); const L = Math.min(300, VW - 60), v = clamp(1 - rescue.t / RESCUE_TIME, 0, 1);
@@ -3858,7 +3865,7 @@ function drawGauge() {
   drawGaugeBar(k, A, hot, w);
   g.restore();
   g.textAlign = 'center'; g.font = `800 13px ${getFont}`; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
-  const text = rescue ? 'Thả vào mũi tên để cứu tháp!' : teeter ? 'Sắp đổ!' : A <= .3 ? 'Thăng bằng' : k > 0 ? '◀ Thả bù bên trái' : 'Thả bù bên phải ▶'; if (floors > 3 || A > .3 || rescue || teeter || u > 1.35) { g.strokeText(text, 0, -28); g.fillStyle = hot ? '#ffb0a6' : '#ffffff'; g.fillText(text, 0, -28); }
+  const text = rescue ? 'Thả vào mũi tên để cứu tháp!' : teeter ? 'Sắp đổ!' : A <= .3 ? 'Thăng bằng' : k > 0 ? '◀ Thả bù bên trái' : 'Thả bù bên phải ▶'; if (floors > 3 || A > .3 || rescue || teeter || winW > winH && u > 1.35) { g.strokeText(text, 0, -28); g.fillStyle = hot ? '#ffb0a6' : '#ffffff'; g.fillText(text, 0, -28); }
   g.restore(); g.font = `800 14px ${getFont}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
   if (block && block.mode === 'hang' && block.log && block.age > .25 && (block.log === 'heavy' || LOGS[block.log].at || floors < 6 || setWith(block.log))) { const q = setWith(block.log), t = q ? `Đặt thẳng để ghép ${q[1]}` : LOGS[block.log].n; g.font = `800 14px ${getFont}`; const X = VW / 2 - cam.x + block.x, Y = groundSY + cam.y + block.y + tall(block) / 2 + (duo ? 50 : 20); g.strokeText(t, X, Y); g.fillStyle = block.log === 'heavy' || q ? '#ffd34d' : '#fff'; g.fillText(t, X, Y); }
 }
@@ -4317,17 +4324,25 @@ function duoKind(log) {
 /* =====================================================================
    SINH TỒN
    'flood' Nước Dâng: mực nước đuổi theo nóc tháp. Cuối mỗi chặng 10 tầng có một đợt lũ, qua được thì nước rút, nghỉ vài giây và chọn thẻ.
+   'decay' Tháp Mòn: tầng dưới cùng vỡ theo nhịp, cả tháp sụt xuống. Còn 0 tầng là thua. Tầng Perfect có đai thép, chịu thêm một lần.
+   'night' Đêm Quái: nửa sau mỗi chặng là ban đêm, quái bay tới gặm hẹp nóc, chạm vào quái để bắn. Có 3 mạng.
    'solo'  Một Mạng: trượt là hết, cứ CARD_SOLO tầng chọn một thẻ.
    Kỷ lục lưu trên máy, không vào bảng xếp hạng chung.
    ===================================================================== */
-const SURV_NAME = { flood: 'Nước Dâng', solo: 'Một Mạng' };
-const survBest = (() => { const z = () => ({ s: 0, f: 0 }); try { const d = JSON.parse(store.get('surv') || '{}') || {}, q = k => ({ s: count((d[k] || {}).s), f: count((d[k] || {}).f) }); return { flood: q('flood'), solo: q('solo') }; } catch { return { flood: z(), solo: z() }; } })();
+const SURV_NAME = { flood: 'Nước Dâng', decay: 'Tháp Mòn', night: 'Đêm Quái', solo: 'Một Mạng' };
+const survBest = (() => { let d = {}; try { d = JSON.parse(store.get('surv') || '{}') || {}; } catch { /* hỏng thì tính lại từ đầu */ } const o = {}; for (const k in SURV_NAME) { const q = d[k] || {}; o[k] = { s: count(q.s), f: count(q.f) }; } return o; })();
 // Tốc độ nước: đơn vị thế giới mỗi giây. Một tầng cao BH = 66
 const RISE = 18, RISE_UP = .5, RISE_START = -70, SURGE_FROM = 6, SURGE_RATE = 1.5, SURGE_WARN = 1.8, PUSH = 19, MISS_RISE = 74, EBB = 70, REST = 3, GAP_FAR = 3.2;
-const CARD_SOLO = 5, CARD_MAX = 3, SURV_BEAT = { flood: [1.12, .009, .7], solo: [1.3, .024, 1.9] };      // cẩu vung: hệ số lúc đầu, cộng thêm mỗi tầng, cộng tối đa
+const CARD_SOLO = 5, CARD_MAX = 3, SURV_BEAT = { flood: [1.12, .009, .7], solo: [1.3, .024, 1.9], decay: [1.1, .008, .7], night: [1.2, .014, 1.1] };      // cẩu vung: hệ số lúc đầu, cộng thêm mỗi tầng, cộng tối đa
 const survRate = () => { const [a, b, c] = SURV_BEAT[surv]; return perk.beat * (a + Math.min(c, floors * b)); };
 const flood = { y: RISE_START, show: RISE_START, v: 0, rest: 0, surge: 0, push: 0, alarm: 0, waves: 0, tilt: 0 };      // y: mực nước thật; show: mực đang vẽ, chạy theo y cho mượt
 let cardIn = 0;
+// Tháp Mòn: số giây giữa hai lần vỡ, giảm theo tầng; tháp còn cao quá TALL_OK tầng thì vỡ nhanh hơn
+const WEAR = 3.3, WEAR_DOWN = .048, WEAR_MIN = .8, WEAR_FROM = 4, WEAR_STORM = .7, TALL_OK = 7, WEAR_GIFT = .35;
+const decay = { gone: 0, t: 0, storm: false, hit: 9 };     // gone: số tầng dưới đã mất. sunk (ở phần độ cao) chạy mượt theo gone
+// Đêm Quái
+const NIGHT_FROM = 4, BEAST_GAP = 2.1, BEAST_DOWN = .035, BEAST_MIN = .5, BEAST_MAX = 7, BITE = 9, BITE_EVERY = .95, ROOF_MIN = 20;
+let beasts = [], beams = [], nightK = 0, beastIn = 1; const isNight = () => surv === 'night' && floors % ERA_SIZE >= NIGHT_FROM;
 
 /* Chất lỏng của từng thời đại: tên, màu mặt, màu đáy, kiểu, vật trôi, câu báo lũ */
 const FLUIDS = {
@@ -4342,9 +4357,16 @@ const FLUIDS = {
 const FLUID_NOUN = { 15: 'Bong bóng', 17: 'Mây', 7: 'Bụi sao', 18: 'Cát', 19: 'Dữ liệu', 20: 'Pha lê', 8: 'Ánh sáng' }, fluidNoun = era => FLUID_NOUN[kindOf(era)] || 'Nước';
 const fluidOf = era => { const q = FLUIDS[kindOf(era)]; return { n: q[0], top: hex(q[1]), low: hex(q[2]), kind: q[3], prop: q[4], cry: q[5] }; };
 
+const WRECK = { 9: ['Đất hang sụt lún', 'Voi ma mút dậm nền!'], 10: ['Mối ăn chân cột sàn', 'Mối vỡ tổ!'], 0: ['Mối xông vách tre', 'Mối vỡ tổ!'], 1: ['Mọt gặm cột đình', 'Mọt tràn vào cột cái!'], 11: ['Móng thành lún dần', 'Móng thành rung chuyển!'], 12: ['Sông lở chân tháp', 'Bờ sông sạt lở!'],
+  2: ['Tường rêu mục dần', 'Mưa dầm thấm móng!'], 3: ['Vữa vôi bong tróc', 'Tường nứt chân chim!'], 13: ['Bê tông ngấm nước', 'Vỡ ống nước cả khu!'], 14: ['Cốt thép hoen gỉ', 'Nhà bên đào móng!'], 4: ['Nền hầm xe sụt lún', 'Xe ủi vào nhầm nhà!'], 15: ['Loa dội rung nền', 'Loa kéo mở hết cỡ!'],
+  5: ['Kính nứt dây chuyền', 'Kính vỡ dây chuyền!'], 16: ['Rễ cây đội móng', 'Rễ cây lớn vọt!'], 6: ['Mưa axit ăn mòn', 'Mưa axit nặng hạt!'], 17: ['Mây tan dưới chân', 'Nắng lên, mây tan nhanh!'], 7: ['Mảnh thiên thạch bắn phá', 'Mưa thiên thạch!'], 18: ['Cát đỏ hút chân tháp', 'Hố cát sụp xuống!'],
+  19: ['Bộ nhớ lỗi dần', 'Lỗi lan dây chuyền!'], 20: ['Cổng không gian nuốt dần', 'Cổng không gian mở to!'], 8: ['Ánh sáng tan dần', 'Ánh sáng vỡ vụn!'] };
+const HAUNT = { 9: ['bat', 'Dơi hang bay ra!'], 10: ['bat', 'Dơi núi bay về!'], 0: ['bat', 'Dơi muỗi kéo tới!'], 1: ['wisp', 'Ma trơi đầu làng!'], 11: ['wisp', 'Đốm ma trong thành!'], 12: ['wisp', 'Ma da ven sông!'], 2: ['wisp', 'Đốm ma phố cổ!'], 3: ['moth', 'Bướm đêm kéo tới!'], 13: ['moth', 'Mọt khu tập thể!'], 14: ['moth', 'Bướm đêm bu đèn!'],
+  4: ['moth', 'Bọ đêm bu đèn!'], 15: ['drone', 'Đèn bay mất lái!'], 5: ['drone', 'Drone nổi loạn!'], 16: ['moth', 'Côn trùng đột biến!'], 6: ['drone', 'Drone neon nổi loạn!'], 17: ['blob', 'Yêu mây thức giấc!'], 7: ['blob', 'Sinh vật không gian!'], 18: ['blob', 'Quái Sao Hỏa!'], 19: ['pixel', 'Virus xâm nhập!'], 20: ['pixel', 'Quái đa vũ trụ!'], 8: ['wisp', 'Bóng tối tràn tới!'] };
+
 /* ---------- Thẻ ----------
    [mã, tên, điều lợi, điều hại, chế độ dùng ('' cả hai), nét vẽ hình trong ô 24x24, việc làm khi chọn] */
-const PERK0 = () => ({ eye: 0, grow: 0, pts: 1, calm: 1, wind: 1, beat: 1, amp: 1, rise: 1, push: 1, shield: 0, got: {} });
+const PERK0 = () => ({ eye: 0, grow: 0, pts: 1, calm: 1, wind: 1, beat: 1, amp: 1, rise: 1, push: 1, hold: 1, forge: 1, calmNight: 1, bite: 1, spread: 0, shield: 0, got: {} });
 let perk = PERK0(), picking = null, pickAt = 0;
 const roofUp = v => { const t = tower[floors - 1]; if (!t) return; if (t.deck) t.deck = Math.min(WIDE_MAX, t.deck + v); else widen(t, Math.min(WIDE_MAX, t.wd + v)); t.edge = 0; };
 const CARDS = [
@@ -4356,21 +4378,27 @@ const CARDS = [
   ['aim', 'Túi quả rọi', 'Thêm 3 lần thả rọi', '', '', 'M12 2v9M8 11h8l-4 10z', () => { aims += 3; }],
   ['grow', 'Vữa nở', 'Perfect nở nóc nhiều hơn', 'Tháp lắc mạnh hơn khi lệch', '', 'M12 20V8M7 13l5-5 5 5M4 4h16', () => { perk.grow += 4; perk.calm *= 1.12; }],
   ['calm', 'Móng sâu', 'Tháp bớt lắc hẳn, gió nhẹ đi', 'Điểm giảm 10%', '', 'M6 3h12v9H6zM8 12v9M16 12v9M4 21h16', () => { perk.calm *= .6; perk.wind *= .5; wobble *= .4; perk.pts *= .9; }],
-  ['shield', 'Bùa hộ mệnh', 'Đỡ cho một lần thả trượt', '', '', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4', () => { if (surv === 'solo') lives++; else perk.shield++; }],
+  ['shield', 'Bùa hộ mệnh', 'Đỡ cho một lần thả trượt', '', '', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4', () => { if (surv === 'solo' || surv === 'night') lives++; else perk.shield++; }],
   ['dike', 'Đắp đê', 'Nước dâng chậm hơn 10%', 'Cẩu vung nhanh hơn 4%', 'flood', 'M2 20h20M4 20l5-9h6l5 9M9 11l3 9', () => { perk.rise *= .9; perk.beat *= 1.04; }],
   ['pump', 'Máy bơm', 'Nước lùi ngay hơn 1 tầng', '', 'flood', 'M4 20V9h8v11M12 13h5a3 3 0 0 0 3-3V4M17 6l3-3 3 3M6 13h4', () => { flood.push += 85; }],
-  ['push', 'Sóng ngược', 'Perfect đẩy nước lùi xa hơn', 'Trượt thì nước dâng thêm', 'flood', 'M3 8c3-3 5 3 9 0s5 0 9 0M8 14l4 5 4-5M12 12v7', () => { perk.push += .5; }]
+  ['push', 'Sóng ngược', 'Perfect đẩy nước lùi xa hơn', 'Trượt thì nước dâng thêm', 'flood', 'M3 8c3-3 5 3 9 0s5 0 9 0M8 14l4 5 4-5M12 12v7', () => { perk.push += .5; }],
+  ['prop', 'Cột chống', 'Tháp vỡ chậm hơn 9%', 'Cẩu vung nhanh hơn 4%', 'decay', 'M3 21h18M7 21V9M17 21V9M4 9h16M7 15l10-4M12 5v4', () => { perk.hold *= 1.09; perk.beat *= 1.04; }],
+  ['band', 'Đai thép', 'Ba tầng dưới cùng được gia cố ngay', '', 'decay', 'M5 3h14v18H5zM5 9h14M5 15h14M12 9v6', () => { for (let i = decay.gone; i < Math.min(floors, decay.gone + 3); i++) tower[i].tough = 1; }],
+  ['forge', 'Thợ rèn', 'Mỗi Perfect gia cố thêm một tầng', 'Điểm giảm 15%', 'decay', 'M4 8h11l5-3v4h-4v3H9v4h6v4H4v-4h2v-4H4zM18 13l2 2M20 12l2 0', () => { perk.forge++; perk.pts *= .85; }],
+  ['lamp', 'Đèn lồng', 'Quái ra thưa hơn 15%', 'Gió mạnh hơn', 'night', 'M9 3h6M12 3v3M7 6h10l1 5-1 5H7l-1-5zM12 16v5M10 21h4', () => { perk.calmNight *= 1.18; perk.wind *= 1.25; }],
+  ['spread', 'Đạn chùm', 'Bắn một con, con gần nhất cũng dính', 'Cẩu vung nhanh hơn 5%', 'night', 'M4 12h6M12 12l8-7M12 12h9M12 12l8 7', () => { perk.spread++; perk.beat *= 1.05; }],
+  ['thick', 'Tường dày', 'Quái gặm ít hơn 25%', 'Perfect nở nóc ít hơn', 'night', 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v5M15 10v5M9 15v4', () => { perk.bite *= .75; perk.grow -= 2; }]
 ];
 function resetSurv() {
-  perk = PERK0(); cardIn = 0; closeCards(); Object.assign(flood, { y: RISE_START, show: RISE_START, v: 0, rest: 1, surge: 0, push: 0, alarm: 0, waves: 0 }); if (surv === 'solo') lives = 1;
+  perk = PERK0(); cardIn = 0; closeCards(); sunk = 0; Object.assign(decay, { gone: 0, t: 0, storm: false, hit: 9 }); beasts = []; beams = []; nightK = 0; beastIn = 1; heldTill = -9; hunt = missed = 0; Object.assign(flood, { y: RISE_START, show: RISE_START, v: 0, rest: 1, surge: 0, push: 0, alarm: 0, waves: 0 }); if (surv === 'solo') lives = 1;
 }
 const perkText = () => { const n = CARDS.filter(c => perk.got[c[0]]).map(c => c[1] + (perk.got[c[0]] > 1 ? ` ×${perk.got[c[0]]}` : '')); return n.length ? `. Thẻ: ${n.join(', ')}` : ''; };
 function openCards() {
-  const pool = CARDS.filter(c => (!c[4] || c[4] === surv) && (perk.got[c[0]] || 0) < CARD_MAX && !(c[0] === 'shield' && (Math.random() < .5 || (surv === 'solo' ? lives > 1 : perk.shield > 0))) && !(c[0] === 'wide' && topW() > WIDE_MAX - 12));
+  const pool = CARDS.filter(c => (!c[4] || c[4] === surv) && (perk.got[c[0]] || 0) < (c[0] === 'spread' ? 1 : CARD_MAX) && !(c[0] === 'shield' && (Math.random() < .5 || (surv === 'solo' ? lives > 1 : surv === 'night' ? lives >= LIVES : perk.shield > 0))) && !(c[0] === 'wide' && topW() > WIDE_MAX - 12));
   picking = []; while (picking.length < 3 && pool.length) picking.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   if (topW() < 62 && !picking.some(c => c[0] === 'wide')) picking[0] = CARDS[0];          // nóc đang hẹp thì luôn có một lối thoát
   if (!picking.length) { closeCards(); return; }          // đã lấy hết thẻ
-  $('pickNote').textContent = surv === 'flood' ? `Qua đợt lũ thứ ${flood.waves}! Nước đang rút.` : `Tầng ${floors}. Thẻ có tác dụng tới hết ván.`;
+  $('pickNote').textContent = surv === 'flood' ? `Qua đợt lũ thứ ${flood.waves}! Nước đang rút.` : surv === 'decay' ? `Trụ được ${flood.waves} chặng! Nền đất tạm yên.` : surv === 'night' ? `Qua đêm thứ ${flood.waves}! Trời sáng rồi.` : `Tầng ${floors}. Thẻ có tác dụng tới hết ván.`;
   $('pickList').replaceChildren(...picking.map(c => {
     const b = el('button', 'pick', ''), t = el('span', '', ''); b.type = 'button'; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c[5]}"/></svg>`;
     t.append(el('b', '', c[1]), el('span', 'up', c[2])); if (c[3]) t.append(el('span', 'dn', c[3])); b.append(t); b.addEventListener('click', () => takeCard(c)); return b;
@@ -4388,6 +4416,7 @@ function takeCard(c) {
 const roofGap = () => (upAt(floors) - flood.y) / BH;      // nước còn cách nóc bao nhiêu tầng
 function survLand(perfect, cx, cy) {
   if (surv === 'solo') { if (floors % CARD_SOLO === 0) { cardIn = .85; spawnIn = 1.2; } return; }
+  if (surv === 'decay') { decayLand(perfect, cx, cy); return; } if (surv === 'night') { nightLand(perfect, cx, cy); return; }
   if (perfect) flood.push += PUSH * perk.push;
   if (floors % ERA_SIZE === 0) {                          // vượt đợt lũ: nước rút, nghỉ, chọn thẻ
     flood.waves++; flood.surge = 0; flood.push += EBB; flood.rest = REST; const pts = 100 * flood.waves; score += pts; sfx.wave(.8); floats.push({ x: cx, y: cy - 128, t: -.4, big: true, text: 'Thoát lũ!', sub: `+${nfmt(pts)}` }); cardIn = .95; spawnIn = 1.3;
@@ -4396,14 +4425,15 @@ function survLand(perfect, cx, cy) {
   }
 }
 function survMiss(x, y) {                                  // trả về true nếu lần trượt này không tính theo luật mạng thường
-  if (surv === 'solo') return false;
+  if (surv === 'solo' || surv === 'night') return false;
   breakCombo(); spawnIn = .6; shake = 1; relief = 1; wobble *= .5; buzz([40, 40, 70]); sfx.crash(); debris(x, y, 14); run.clean = false;
   const t = tower[floors - 1]; if (t && !t.deck && t.wd < REBUILD_TO) widen(t, Math.min(REBUILD_TO, t.wd + REBUILD));
-  const safe = perk.shield > 0; if (safe) perk.shield--; else { flood.push -= MISS_RISE * (1 + (perk.push - 1) * .5); sfx.splash(); }
-  floats.push({ x: clamp(x, cam.x - VW / 2 + 150, cam.x + VW / 2 - 150), y: y - 40, t: 0, text: 'Trượt!', bad: true, sub: safe ? 'Bùa hộ mệnh đỡ cho rồi' : 'Nước dâng vọt lên' }); hud(); return true;
+  const safe = perk.shield > 0; if (safe) perk.shield--; else if (surv === 'decay') { wearOut(true); wearOut(true); } else { flood.push -= MISS_RISE * (1 + (perk.push - 1) * .5); sfx.splash(); }
+  floats.push({ x: clamp(x, cam.x - VW / 2 + 150, cam.x + VW / 2 - 150), y: y - 40, t: 0, text: 'Trượt!', bad: true, sub: safe ? 'Bùa hộ mệnh đỡ cho rồi' : surv === 'decay' ? 'Hai tầng dưới vỡ mất' : 'Nước dâng vọt lên' }); hud(); return true;
 }
 function stepSurv(dt) {
   if (cardIn > 0 && state === 'play' && (cardIn -= dt) <= 0) { cardIn = 0; openCards(); }
+  if (surv === 'decay') { stepDecay(dt); return; } if (surv === 'night') { stepNight(dt); return; }
   if (surv !== 'flood') return; const f = flood, end = state !== 'play';
   if (f.surge > 0) f.surge += dt;
   let v = end ? 60 : 0;
@@ -4417,16 +4447,85 @@ function stepSurv(dt) {
   if (gap < 1.25 && floors && (f.alarm -= dt) <= 0) { f.alarm = 1.5; sfx.siren(); buzz(25); }
   if (floors && gap <= .02) { f.y = upAt(floors); breakCombo(); state = 'ending'; endIn = 1.7; sfx.splash(); sfx.wave(1.3); buzz([60, 40, 90]); shake = .6; floats = [{ x: topX(), y: topY() - 80, t: -.5, big: true, bad: true, text: 'Ngập nóc rồi!', sub: '' }]; hud(); }
 }
+/* --- Tháp Mòn --- */
+const standing = () => floors - decay.gone;
+const wearTime = () => Math.max(WEAR_MIN, WEAR - floors * WEAR_DOWN) * perk.hold * (decay.storm ? WEAR_STORM : 1) / (1 + .14 * Math.max(0, standing() - TALL_OK));
+function decayLand(perfect, cx, cy) {
+  if (perfect) { let n = perk.forge; for (let i = floors - 1; i >= decay.gone && n > 0; i--) if (!tower[i].tough) { tower[i].tough = 1; tower[i].edge = 0; n--; } decay.t = Math.max(0, decay.t - WEAR_GIFT); }
+  const k = floors % ERA_SIZE;
+  if (k === 0) { flood.waves++; decay.storm = false; decay.t = -2.5; const pts = 100 * flood.waves; score += pts; floats.push({ x: cx, y: cy - 128, t: -.4, big: true, text: 'Trụ vững!', sub: `+${nfmt(pts)}` }); cardIn = .95; spawnIn = 1.3; }
+  else if (k === SURGE_FROM) { decay.storm = true; banner = { name: WRECK[kindOf(eraAt(floors))][1], sub: `Tháp vỡ nhanh hơn, xây tới tầng ${floors + ERA_SIZE - SURGE_FROM} là yên`, note: '', t: 0 }; sfx.siren(); buzz([40, 60, 40]); }
+}
+function wearOut(force) {                                  // tầng dưới cùng mất đai thép, hoặc vỡ hẳn
+  if (standing() < 1) return; const t = tower[decay.gone], x = t.x; decay.hit = 0;
+  if (t.tough && !force) { t.tough = 0; sfx.clack(); shake = Math.max(shake, .2); for (let i = 0; i < 8; i++) add({ x: x + rand(-t.wd / 2, t.wd / 2), y: -rand(10, 56), vx: rand(-120, 120), vy: rand(-160, 0), g: 700, life: rand(.3, .6), size: rand(3, 6), kind: 'spark', col: '#ffd34d' }); return; }
+  decay.gone++; shake = Math.max(shake, .55); sfx.tumble(5); buzz(30); debris(x - t.wd / 3, -12, 7); debris(x + t.wd / 3, -12, 7); dust(x - t.wd / 2, 0, 9); dust(x + t.wd / 2, 0, 9); wobble = Math.min(26, wobble + 3);
+}
+function stepDecay(dt) {
+  decay.hit += dt; sunk += (decay.gone - sunk) * ease(decay.gone - sunk > .02 ? 9 : 30, dt); const end = state !== 'play';
+  if (end) { if (state === 'ending' && surv === 'decay' && standing() > 0 && lives > 0 && (decay.t += dt) > .12) { decay.t = 0; wearOut(true); } return; }
+  if (floors < WEAR_FROM) return; decay.t += dt; if (decay.t >= wearTime()) { decay.t = 0; wearOut(false); }
+  if (standing() <= 0) { breakCombo(); state = 'ending'; endIn = 1.6; sfx.crash(); buzz([60, 40, 90]); shake = 1; floats = [{ x: cam.x, y: -170, t: -.5, big: true, bad: true, text: 'Tháp vỡ hết rồi!', sub: '' }]; hud(); }
+}
+/* --- Đêm Quái --- */
+function nightLand(perfect, cx, cy) {
+  if (perfect && beasts.length) { const q = nearestBeast(topX(), topY()); if (q) strike(q, true); }
+  const k = floors % ERA_SIZE;
+  if (k === 0) { flood.waves++; for (const q of beasts) { q.flee = 1; q.bite = 0; } const pts = 100 * flood.waves; score += pts; sfx.era(); floats.push({ x: cx, y: cy - 128, t: -.4, big: true, text: 'Trời sáng!', sub: `+${nfmt(pts)}` }); cardIn = .95; spawnIn = 1.3; }
+  else if (k === NIGHT_FROM) { beastIn = 1.2; hunt = 0; banner = { name: HAUNT[kindOf(eraAt(floors))][1], sub: matchMedia('(pointer: coarse)').matches ? 'Chạm quái để bắn, chạm dưới vạch để thả nhà' : 'Click quái để bắn, Space để thả nhà', note: `Trời sáng ở tầng ${floors + ERA_SIZE - NIGHT_FROM}`, t: 0 }; sfx.siren(); buzz([40, 60, 40]); }
+}
+const nearestBeast = (x, y, not) => { let b = null, m = 1e9; for (const q of beasts) { if (q === not || q.dead || q.flee) continue; const d = Math.hypot(q.x - x, q.y - y); if (d < m) { m = d; b = q; } } return b; };
+function strike(q, free) {                                 // một phát trúng
+  const p = gunPos(); beams.push({ x0: p.x, y0: p.y, x1: q.x, y1: q.y, t: 0, free }); aim = Math.atan2(q.y - p.y, q.x - p.x); recoil = 1; q.hp--; q.hurt = .16; sfx.shoot(); buzz(10);
+  if (q.hp > 0) return; q.dead = true; const mul = free ? 1 : clamp(hunt, 1, HUNT_MAX), pts = Math.round((q.big ? 60 : 30) * perk.pts * mul); score += pts; sfx.pop(); floats.push({ x: q.x, y: q.y - 16, t: .2, text: mul > 1 ? `×${mul} +${pts}` : `+${pts}` });
+  for (let i = 0; i < 14; i++) add({ x: q.x, y: q.y, vx: rand(-220, 220), vy: rand(-240, 120), g: 420, drag: 1.5, life: rand(.35, .8), size: rand(3, 7), kind: 'spark', col: ['#ffd34d', '#ffffff', '#b78cff'][i % 3] });
+  if (perk.spread && !free) { const o = nearestBeast(q.x, q.y, q); if (o) strike(o, true); }
+}
+/* Ban đêm màn hình chia hai vùng theo vạch ngang ngay dưới nóc tháp. Trên vạch chỉ để bắn: chạm trượt là bắn hụt, không bao giờ làm rơi nhà.
+   Dưới vạch để thả nhà, trừ khi chạm trúng hẳn một con quái. Quái đậu trên mép nóc nên luôn nằm ở vùng bắn. */
+const TAP_HIT = 62, TAP_LOW = 36, TAP_HOLD = .3, HUNT_MAX = 5; let heldTill = -9, hunt = 0, missed = 0;      // hunt: chuỗi bắn trúng; missed: số lần chạm nhầm vùng, để nhắc
+const zoneY = () => (groundSY + cam.y + topY() + 12) * winW / VW;      // vạch chia, tính theo điểm ảnh màn hình
+function tapNight(cx, cy) {                                // trả về true nếu lần chạm này không phải thả nhà
+  if (surv !== 'night' || state !== 'play' || paused || picking || !isNight() || touchesGuest(cx, cy)) return false; const low = cy > zoneY(); if (low && time < heldTill) return true;
+  const u = VW / winW, x = cx * u + cam.x - VW / 2, y = cy * u - groundSY - cam.y; let b = null, m = 1e9;
+  for (const q of beasts) { if (q.dead || q.flee) continue; const d = Math.hypot(q.x - x, q.y - y) / u; if (d < m) { m = d; b = q; } }
+  if (b && m <= (low ? TAP_LOW : TAP_HIT)) { if (low) heldTill = time + TAP_HOLD; hunt++; strike(b); hud(); return true; }
+  if (low) return false;
+  const p = gunPos(); beams.push({ x0: p.x, y0: p.y, x1: x, y1: y, t: .06, free: true }); aim = Math.atan2(y - p.y, x - p.x); recoil = .6; hunt = 0; sfx.nope();
+  if (!b && missed++ < 3) floats.push({ x, y, t: 0, text: 'Thả nhà ở dưới vạch' }); else floats.push({ x, y, t: .5, text: 'Hụt!', bad: true }); return true;
+}
+function nibble(q) {
+  const t = tower[floors - 1]; if (!t) return; const v = BITE * perk.bite * (q.big ? 1.5 : 1); sfx.chop(); debris(q.x, q.y, 3); q.chew = .2;
+  if (t.deck) t.deck -= v; else { const k = (t.b - t.a) / t.wd; t.grow = 1; t.wd -= v; t.x -= q.side * v / 2; if (q.side > 0) t.b -= v * k; else t.a += v * k; }
+  const w = topW(); if (block && (block.mode === 'hang' || block.mode === 'fall')) { block.wd = Math.max(ROOF_MIN, w); block.a = -Math.min(block.wd, BW) / 2; block.b = -block.a; }
+  if (w > ROOF_MIN) return; for (const o of beasts) o.flee = 1; t.deck = 0; t.wd = Math.max(ROOF_MIN, Math.min(t.wd, ROOF_MIN)); loseLife(topX(), topY());
+  floats[floats.length - 1].text = 'Nóc bị gặm mất!'; if (state === 'play' && block && block.mode === 'hang') { block.wd = topW(); block.a = -Math.min(block.wd, BW) / 2; block.b = -block.a; }
+}
+function stepNight(dt) {
+  nightK += ((isNight() && state === 'play' ? 1 : 0) - nightK) * ease(1.6, dt); for (const b of beams) b.t += dt; if (beams.length) beams = beams.filter(b => b.t < .2);
+  if (state === 'play' && isNight() && floors && (beastIn -= dt) <= 0 && beasts.length < BEAST_MAX) {
+    beastIn = Math.max(BEAST_MIN, BEAST_GAP - floors * BEAST_DOWN) * perk.calmNight * rand(.75, 1.25); const side = Math.random() < .5 ? -1 : 1, big = floors >= 14 && Math.random() < .35;
+    beasts.push({ side, big, hp: big ? 2 : 1, kind: HAUNT[kindOf(eraAt(floors))][0], x: cam.x + side * (VW / 2 + 40), y: topY() - rand(60, 330), t: Math.random() * 9, bite: 0, chew: 0, hurt: 0, seed: Math.random() * 9 });
+  }
+  for (const q of beasts) {
+    q.t += dt; q.chew = Math.max(0, q.chew - dt); q.hurt = Math.max(0, q.hurt - dt);
+    if (q.flee) { q.x += q.side * 340 * dt; q.y -= 300 * dt; continue; }
+    const tx = topX() + q.side * (topW() / 2 + 3), ty = topY() - 20 - (q.seed * 7 % 16), dx = tx - q.x, dy = ty - q.y, d = Math.hypot(dx, dy), v = (q.big ? 115 : 145) + Math.min(130, floors * 2.6);
+    if (d > 26 || !q.on) { const go = Math.min(1, v * dt / Math.max(1, d)); q.x += dx * go; q.y += dy * go + Math.sin(q.t * 5) * 34 * dt; q.on = d < 14; }
+    else { q.x += dx * ease(9, dt); q.y += dy * ease(9, dt); if (state === 'play' && (q.bite += dt) >= BITE_EVERY) { q.bite = 0; nibble(q); if (!block && !floors) break; } }
+  }
+  beasts = beasts.filter(q => !q.dead && !(q.flee && Math.abs(q.x - cam.x) > VW / 2 + 90));
+}
 function survOver() {
   const b = survBest[surv], record = score > b.s || floors > b.f, name = SURV_NAME[surv]; b.s = Math.max(b.s, score); b.f = Math.max(b.f, floors); store.set('surv', JSON.stringify(survBest));
-  progress('game', 1, 0); saveMeta(); $('mini').textContent = ''; showSend(null, false);
-  $('rank').textContent = `${surv === 'flood' ? flood.waves ? `Vượt ${flood.waves} đợt lũ` : 'Chưa qua đợt lũ nào' : 'Hết mạng duy nhất'}${perkText()}.`; $('rank').hidden = false;
-  showOver(surv === 'flood' ? `${player} bị ngập mất rồi!` : `${player} dừng ở tầng ${floors}!`, record && `Kỷ lục ${name} mới`, `Kỷ lục ${name}: tầng ${b.f}, ${nfmt(b.s)} điểm`); sfx.over();
+  addScore(player, score, Math.max(1, floors), false, SURV_BOARD[surv]); progress('game', 1, 0); saveMeta(); showRank();
+  const w = flood.waves, info = `${surv === 'solo' ? 'Hết mạng duy nhất' : surv === 'flood' ? w ? `Vượt ${w} đợt lũ` : 'Chưa qua đợt lũ nào' : surv === 'decay' ? w ? `Trụ được ${w} chặng` : 'Chưa trụ được chặng nào' : w ? `Sống sót ${w} đêm` : 'Chưa qua đêm đầu tiên'}${perkText()}.`;
+  showOver(surv === 'flood' ? `${player} bị ngập mất rồi!` : surv === 'decay' ? `Tháp của ${player} vỡ hết rồi!` : surv === 'night' ? `${player} thua lũ quái rồi!` : `${player} dừng ở tầng ${floors}!`, record && `Kỷ lục ${name} mới`, `Kỷ lục ${name}: tầng ${b.f}, ${nfmt(b.s)} điểm`); $('oLine').textContent = info; $('oLine').hidden = false; sync(); sfx.over();
 }
 function survHud() {
   const k = floors % ERA_SIZE, b = survBest[surv].f;
-  $('eraNext').textContent = surv === 'solo' ? `Thẻ mới sau ${CARD_SOLO - floors % CARD_SOLO} tầng` : flood.surge ? `Thoát lũ sau ${ERA_SIZE - k} tầng` : `Lũ về sau ${SURGE_FROM - k} tầng`;
-  $('eraChase').textContent = b ? floors > b ? 'Đang phá kỷ lục!' : `Kỷ lục: tầng ${b}` : ''; $('hearts').setAttribute('aria-label', `Còn ${lives} mạng`);
+  $('eraNext').textContent = surv === 'solo' ? `Thẻ mới sau ${CARD_SOLO - floors % CARD_SOLO} tầng` : surv === 'night' ? isNight() ? `Trời sáng sau ${ERA_SIZE - k} tầng` : `Đêm xuống sau ${NIGHT_FROM - k} tầng` : surv === 'decay' ? decay.storm ? `Yên sau ${ERA_SIZE - k} tầng` : `Đợt vỡ mạnh sau ${SURGE_FROM - k} tầng` : flood.surge ? `Thoát lũ sau ${ERA_SIZE - k} tầng` : `Lũ về sau ${SURGE_FROM - k} tầng`;
+  chase(); if (!rivals.length) $('eraChase').textContent = b ? floors > b ? 'Đang phá kỷ lục!' : `Kỷ lục: tầng ${b}` : ''; $('hearts').setAttribute('aria-label', `Còn ${lives} mạng`);
 }
 
 /* ---------- Vẽ nước ----------
@@ -4464,15 +4563,58 @@ function floodProp(id, x, y, s, a) {
   g.restore();
 }
 /* Thước báo nước ở đáy màn hình, và viền đỏ khi nước sát nóc */
-function drawFloodBar() {
-  if (state !== 'play' || !floors) return;
-  const gap = Math.max(0, roofGap()), hot = gap < 1.25, u = VW / winW, x = VW / 2 + (u > 1.35 ? 84 + 135 * u : 0), y = VH - 27 * u, w = 196, D = fluidOf(eraAt(floors)), beat = calm ? .8 : .55 + .45 * Math.sin(time * 8);
-  if (hot) for (const [i, q] of [[0, .3], [1, .5], [2, .85]]) { const e = 18 - i * 6; g.strokeStyle = `rgba(255,50,40,${clamp(1.25 - gap, .3, 1) * beat * q * .75})`; g.lineWidth = e; g.strokeRect(e / 2, e / 2, VW - e, VH - e); }
-  g.save(); g.translate(x, y); g.scale(u, u); rr('rgba(16,24,48,.86)', -w / 2 - 5, -18, w + 10, 36, 12);
-  const k = clamp(1 - gap / 5, .04, 1); rr(hot ? '#c8342e' : rgb(mix(D.top, D.low, .55)), -w / 2, -13, w * k, 26, 8);
-  g.font = `800 14px ${getFont}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(16,24,48,.9)'; const who = fluidNoun(eraAt(floors)), s = gap >= 5 ? `${who} còn xa` : flood.rest > 0 && !flood.surge ? `${who} đang đứng yên` : `${who} cách nóc ${gap.toFixed(1).replace('.', ',')} tầng`; g.strokeText(s, 0, 5); g.fillStyle = '#fff'; g.fillText(s, 0, 5);
+function survBar(text, k, col, hot, alarm) {
+  const u = VW / winW, x = VW / 2 + (winW > winH && u > 1.35 ? 84 + 135 * u : 0), y = VH - 27 * u, w = 196, beat = calm ? .8 : .55 + .45 * Math.sin(time * 8);
+  if (alarm > 0) for (const [i, q] of [[0, .3], [1, .5], [2, .85]]) { const e = 18 - i * 6; g.strokeStyle = `rgba(255,50,40,${alarm * beat * q * .75})`; g.lineWidth = e; g.strokeRect(e / 2, e / 2, VW - e, VH - e); }
+  g.save(); g.translate(x, y); g.scale(u, u); rr('rgba(16,24,48,.86)', -w / 2 - 5, -18, w + 10, 36, 12); if (k > 0) rr(hot ? '#c8342e' : col, -w / 2, -13, w * clamp(k, .04, 1), 26, 8);
+  g.font = `800 14px ${getFont}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(16,24,48,.9)'; g.strokeText(text, 0, 5); g.fillStyle = '#fff'; g.fillText(text, 0, 5);
   if (perk.shield) { g.translate(w / 2 + 20, 0); poly('#ffd34d', 0, -13, 11, -9, 9, 5, 0, 14, -9, 5, -11, -9); ln('#5a3a00', 2.4, -4, 0, -1, 4, 5, -4); }
   g.restore();
+}
+function drawSurvBar() {
+  if (surv === 'night') drawZone(); if (state !== 'play' || !floors) return;
+  if (surv === 'flood') { const gap = Math.max(0, roofGap()), D = fluidOf(eraAt(floors)), hot = gap < 1.25, who = fluidNoun(eraAt(floors)); survBar(gap >= 5 ? `${who} còn xa` : flood.rest > 0 && !flood.surge ? `${who} đang đứng yên` : `${who} cách nóc ${gap.toFixed(1).replace('.', ',')} tầng`, 1 - gap / 5, rgb(mix(D.top, D.low, .55)), hot, hot ? clamp(1.25 - gap, .3, 1) : 0); }
+  else if (surv === 'decay') { const n = standing(), low = n <= 2 && floors >= WEAR_FROM, k = floors < WEAR_FROM ? 0 : clamp(decay.t / wearTime(), 0, 1); survBar(floors < WEAR_FROM ? 'Nền còn vững' : `Tháp còn ${n} tầng`, k, decay.storm ? '#c86a1e' : '#8a5a2c', low, low ? n === 1 ? .9 : .45 : 0); }
+  else if (isNight()) { const n = beasts.filter(q => !q.flee).length, eat = beasts.some(q => q.on && !q.flee); survBar(eat ? 'Quái đang gặm nóc!' : n ? `${n} con quái đang tới!` : 'Đêm xuống, coi chừng', n / BEAST_MAX, '#5a3f9a', eat, eat ? .5 : 0); }
+}
+/* Vết nứt lan dần trên tầng dưới cùng, đai thép của tầng được gia cố */
+function drawDecay() {
+  const n = Math.min(floors, Math.ceil(floorAt(groundSY + cam.y)) + 1);
+  for (let i = decay.gone; i < n; i++) {
+    const t = tower[i], bottom = i === decay.gone && floors >= WEAR_FROM, k = bottom ? clamp(decay.t / wearTime(), 0, 1) : 0; if (!t.tough && k < .08) continue; const y = -upAt(i), x = t.x + sway(i) + (bottom && k > .7 && !calm ? Math.sin(time * 60) * 1.4 * (k - .7) * 3 : 0), h = t.wd / 2;
+    g.save(); g.beginPath(); g.rect(x - h, y - BH, t.wd, BH); g.clip(); g.translate(x, y);
+    if (t.tough) for (const q of [-BH + 6, -12]) { rect('#5a3f10', -h, q - 1.5, t.wd, 9); rect('#f0b52e', -h, q, t.wd, 6); rect('#ffe59a', -h, q, t.wd, 1.8); for (let a = -h + 7; a < h; a += 18) dot('#7a5310', a, q + 3.4, 1.7); }
+    if (k >= .08) { if (!t.tough) rect(`rgba(120,20,16,${k * .3})`, -h, -BH, t.wd, BH); for (let c = 0; c < 5; c++) { let X = (hash(i * 7 + c) - .5) * t.wd * .9, Y = c % 2 ? -BH : 0; const p = [X, Y], m = Math.ceil(k * 6); for (let a = 0; a < m; a++) { X += (hash(i * 31 + c * 9 + a) - .5) * 26; Y += (c % 2 ? 1 : -1) * (7 + hash(i + c * 5 + a) * 7); p.push(X, Y); } ln('rgba(18,12,24,.88)', 1.4 + k * 2, ...p); ln('rgba(255,255,255,.3)', .8, ...p.map((v, z) => v + (z % 2 ? 0 : 1.7))); } }
+    g.restore();
+  }
+}
+/* Bóng đêm, quái và tia đạn */
+function drawZone() {                                      // vạch chia vùng bắn và vùng thả, trên màn hình
+  if (nightK < .05 || state !== 'play') return; const y = zoneY() * VW / winW, k = nightK * (floors % ERA_SIZE === NIGHT_FROM ? 1 : .8), q = g.createLinearGradient(0, y, 0, y + 90); q.addColorStop(0, `rgba(255,211,77,${.2 * k})`); q.addColorStop(1, 'rgba(255,211,77,0)'); rect(q, 0, y, VW, 90);
+  g.save(); g.strokeStyle = `rgba(255,211,77,${.85 * k})`; g.lineWidth = 2.5; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(0, y); g.lineTo(VW, y); g.stroke(); g.restore();
+  g.save(); g.globalAlpha = k; const u = Math.max(1, VW / winW); g.font = `800 ${12.5 * u}px ${getFont}`; g.textAlign = 'right'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(12,14,40,.9)'; for (const [t, d, c] of [['▲ Bắn quái', -8 * u, '#ffc2ba'], ['▼ Thả nhà', 18 * u, '#ffe9a8']]) { g.strokeText(t, VW - 40, y + d); g.fillStyle = c; g.fillText(t, VW - 40, y + d); }
+  if (hunt > 1) { g.textAlign = 'center'; g.font = `900 ${16 * u}px ${getFont}`; const t = `Chuỗi bắn ×${Math.min(hunt, HUNT_MAX)}`; g.strokeText(t, VW * .5, pivotSY + 62); g.fillStyle = '#ffd34d'; g.fillText(t, VW * .5, pivotSY + 62); } g.restore();
+}
+function drawDusk(night) {                                 // tối trời phía sau tháp; thời đại vốn là ban đêm thì gần như không cần
+  const k = nightK * (1 - night * .85); if (k < .02) return; rect(`rgba(14,16,58,${.72 * k})`, -10, -10, VW + 20, VH + 20);
+  for (let i = 0; i < 34; i++) { const x = hash(i + 2) * VW, y = hash(i + 90) * VH * .62; rect(`rgba(255,250,225,${k * (.35 + .35 * Math.sin(time * 2 + i))})`, x, y, 2.4, 2.4); }
+  const x = VW * .2, y = VH * .3; dot(`rgba(255,248,220,${.12 * k})`, x, y, 50); dot(`rgba(255,248,220,${.95 * k})`, x, y, 27); dot(`rgba(214,205,180,${.7 * k})`, x - 8, y - 5, 6); dot(`rgba(214,205,180,${.7 * k})`, x + 9, y + 8, 4.5);
+}
+function drawNight() {
+  if (nightK > .02) { const X = cam.x, Y = topY() - 120, R = Math.max(VW, VH) * .62, q = g.createRadialGradient(X, Y, 90, X, Y, R); q.addColorStop(0, `rgba(10,10,40,${.1 * nightK})`); q.addColorStop(.45, `rgba(10,10,40,${.38 * nightK})`); q.addColorStop(1, `rgba(8,6,30,${.72 * nightK})`); rect(q, cam.x - VW / 2 - 60, -groundSY - cam.y - 60, VW + 120, VH + 120); }
+  for (const q of beasts) { const lit = q.flee ? .5 : 1; g.globalAlpha = lit; halo(q.kind === 'wisp' || q.kind === 'pixel' ? GLOW_CYAN : GLOW, q.x, q.y, q.big ? 120 : 86, .5 * lit); g.save(); g.translate(q.x, q.y); const s = (q.big ? 1.45 : 1.08) * (1 + q.hurt * 1.6); g.scale(s * (q.x > topX() ? -1 : 1), s); g.rotate(q.chew > 0 ? Math.sin(time * 55) * .16 : Math.sin(q.t * 3) * .07); beast(q.kind, q); g.restore(); }
+  g.globalAlpha = 1;
+  for (const q of beasts) if (q.on && !q.flee) { g.strokeStyle = `rgba(255,80,60,${calm ? .8 : .55 + .4 * Math.sin(time * 12)})`; g.lineWidth = 3; g.beginPath(); g.arc(q.x, q.y, q.big ? 33 : 26, 0, 7); g.stroke(); }      // con đang gặm
+  for (const b of beams) { const k = 1 - b.t / .2; ln(`rgba(255,240,170,${.9 * k})`, 5 * k + 1, b.x0, b.y0, b.x1, b.y1); ln(`rgba(255,255,255,${k})`, 2 * k + .5, b.x0, b.y0, b.x1, b.y1); }
+}
+function beast(id, q) {                                    // quay mặt sang phải, cao rộng chừng 40, nét mực như tranh nền
+  const ink = '#1a1630', fl = calm ? .4 : Math.sin(q.t * 15), eye = (x, y, r, c = '#ff4b3e') => { dot('#fff7da', x, y, r); dot(c, x + r * .25, y, r * .55); }, bite = q.on ? .5 + .5 * Math.sin(q.t * 16) : .2, out = (col, ...p) => { poly(col, ...p); g.closePath(); g.strokeStyle = ink; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke(); }, ball = (col, x, y, a, b) => { ov(ink, x, y, a + 1.8, b + 1.8); ov(col, x, y, a, b); };
+  if (id === 'bat') { for (const k of [-1, 1]) out('#5b4a86', k * 5, -3, k * 17, -13 - fl * 9, k * 29, -4 - fl * 12, k * 22, 2 - fl * 5, k * 15, 1, k * 9, 7); ball('#7a66ad', 0, 0, 10, 11); out('#7a66ad', -8, -7, -8, -17, -2, -10); out('#7a66ad', 8, -7, 8, -17, 2, -10); eye(-3.5, -3, 3); eye(4.5, -3, 3); poly('#fff', -4, 4, -1, 4, -2.5, 8 + bite * 3); poly('#fff', 2, 4, 5, 4, 3.5, 8 + bite * 3); }
+  else if (id === 'wisp') { out('#4fe0c8', -12, 4, -13, -7, -6 + fl * 2, -14, -3, -26 - fl * 3, 5, -15, 12, -8, 13, 4, 8, 12, 3, 7, -2, 13, -7, 7); poly('#d8fff4', -6, 3, -6, -5, 0, -13, 7, -4, 7, 4); eye(-3, -2, 3.2, '#143a5a'); eye(5, -2, 3.2, '#143a5a'); ov('#143a5a', 1, 5, 2.4, 1.6 + bite * 3); }
+  else if (id === 'moth') { for (const k of [-1, 1]) { ball('#c79a5e', k * 14, -7 - fl * 4, 11, 9 - fl * 2); ball('#e6c48c', k * 11, 6 - fl * 2, 7, 6); dot('#5a3a22', k * 15, -7 - fl * 4, 3.4); } ball('#8a6238', 0, 0, 6.5, 13); ln(ink, 1.8, -2, -11, -8, -20); ln(ink, 1.8, 2, -11, 8, -20); eye(-3, -7, 3); eye(4, -7, 3); poly('#fff3d0', -3, -1, 4, -1, 1, 3 + bite * 3); }
+  else if (id === 'drone') { for (const k of [-1, 1]) { ln(ink, 4, 0, -4, k * 17, -12); ov('rgba(230,240,255,.6)', k * 17, -15, 13, 2 + Math.abs(fl) * 1.6); dot(ink, k * 17, -13, 3); } ball('#5a6a88', 0, 0, 14, 9.5); rr('#ff4b3e', -7, -4, 15, 6, 3); dot('#ffe9a8', 3 + fl * 3, -1, 2.2); ln('#c9d4e6', 2.6, -6, 9, -9, 15 + bite * 3); ln('#c9d4e6', 2.6, 6, 9, 9, 15 + bite * 3); }
+  else if (id === 'blob') { for (const k of [-9, -3, 3, 9]) ln(ink, 5, k, 6, k + Math.sin(q.t * 7 + k) * 4, 17); for (const k of [-9, -3, 3, 9]) ln('#7fd06a', 2.6, k, 6, k + Math.sin(q.t * 7 + k) * 4, 17); ball('#8ee27a', 0, -3, 15, 13); ov('rgba(255,255,255,.35)', -5, -9, 5, 3, -.4); eye(2, -5, 6, '#3a1f6a'); ov('#2a1840', 2, 5, 5, 1.4 + bite * 2.6); }
+  else { const P = 5, m = ['0110110', '1111111', '1011101', '1111111', '0101010', fl > 0 ? '1010101' : '0101010']; for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) if (m[y][x] === '1') rect(ink, x * P - 19, y * P - 17, P + 3, P + 3); for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) if (m[y][x] === '1') rect(y % 2 ? '#c45cff' : '#e58cff', x * P - 17.5, y * P - 15.5, P, P); rect('#eafffb', -12.5, -5.5, 5, 5); rect('#eafffb', 7.5, -5.5, 5, 5); }
 }
 
 function openDuo() {
@@ -4764,7 +4906,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyP' && !e.repeat) { if (paused) unpause(); else pause(); return; }
   if (e.code === 'KeyH' && !e.repeat) { sfx.unlock(); holdLog(); return; }
   if (e.code === 'KeyR' && !e.repeat) { sfx.unlock(); useAim(); return; }
-  if (e.code === 'KeyF' && !e.repeat) { sfx.unlock(); if (!paused) shoot(); return; }
+  if (e.code === 'KeyF' && !e.repeat) { sfx.unlock(); if (paused || picking) return; shoot(); return; }
   if (e.code !== 'Space') return;
   if (e.target instanceof HTMLButtonElement) return;    // nút đang được focus tự xử lý
   e.preventDefault();                                   // chặn cuộn trang
@@ -4778,6 +4920,7 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault(); sfx.unlock();
   if (state === 'recap') { if (recap.t > .4) endRecap(); return; }
   if (state === 'summit') { if (cine.t > 1.2) endCine(); return; }        // chạm để bỏ qua cảnh kết
+  if (tapNight(e.clientX, e.clientY)) return;
   if (touchesGuest(e.clientX, e.clientY)) shoot(); else drop();
 });
 addEventListener('pointerup', () => sfx.unlock());      // iOS chỉ mở âm thanh ở pointerup
@@ -4785,7 +4928,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { fSum = fN = 0; sfx.sleep(document.hidden); if (document.hidden) pause(); });   // chuyển ứng dụng thì ngừng âm thanh
 $('form').addEventListener('submit', e => { e.preventDefault(); sfx.unlock(); join(e.submitter && e.submitter.id === 'resume' ? 'resume' : ''); });
 $('trip').addEventListener('click', () => { sfx.unlock(); join('trip'); });
-for (const [id, m] of [['rankHouse', 'td'], ['rankLog', 'xg']]) $(id).addEventListener('click', () => { boardKind = m; FILL.board(); });
+for (const m in BOARDS) { const b = el('button', '', BOARDS[m]); b.type = 'button'; b.dataset.m = m; b.addEventListener('click', () => { boardKind = m; FILL.board(); }); $('rankTabs').append(b); }
 $('logHold').addEventListener('click', e => { sfx.unlock(); holdLog(); if (e.detail) e.currentTarget.blur(); });
 $('timber').addEventListener('click', () => { sfx.unlock(); join('timber'); });
 $('name').addEventListener('input', () => { $('nameErr').textContent = ''; });
@@ -4802,7 +4945,7 @@ $('again').addEventListener('click', begin);
 $('climb').addEventListener('click', climbOn);
 $('duo').addEventListener('click', openDuo);
 $('surv').addEventListener('click', () => { sfx.unlock(); if (!cleanName($('name').value)) { join(); return; } openPanel('survSetup'); });
-for (const [id, m] of [['goFlood', 'flood'], ['goSolo', 'solo']]) $(id).addEventListener('click', () => { closePanels(); join(m); });
+for (const [id, m] of [['goFlood', 'flood'], ['goDecay', 'decay'], ['goNight', 'night'], ['goSolo', 'solo']]) $(id).addEventListener('click', () => { closePanels(); join(m); });
 $('kindHouse').addEventListener('click', () => { if (net && !duo) leaveRoom(); duoKind(false); }); $('kindLog').addEventListener('click', () => { if (net && !duo) leaveRoom(); duoKind(true); });
 $('duoCode').addEventListener('input', () => { const c = $('duoCode').value.trim().toUpperCase(); if (c.length === 5) duoKind(logRoom(c)); });
 $('tabTwo').addEventListener('click', () => duoTab(true)); $('tabOne').addEventListener('click', () => { if (net && !duo) leaveRoom(); duoTab(false); });
@@ -4835,6 +4978,7 @@ function showMute() {
 $('mute').addEventListener('click', e => { toggleMute(); if (e.detail) e.currentTarget.blur(); });
 
 $('name').value = cleanName(store.get('name') || '');
+{ const n = cleanName(store.get('name') || ''); if (n) for (const [m, q] of [['dn', tripBest], ...Object.entries(survBest).map(([k, v]) => [SURV_BOARD[k], v])]) if (q.s && !boardOf(m).length) addScore(n, q.s, Math.max(1, q.f), false, m); }      // kỷ lục có từ trước khi có bảng
 if (!ranking.length && best.score > 0 && store.get('viaSave') !== '1' && $('name').value) addScore($('name').value, best.score, Math.max(1, best.floors), false);   // chuyển kỷ lục cũ sang bảng
 readDuel(); lineUp();
 showMute(); reset(); showResume(); readShared(); lineUp();
