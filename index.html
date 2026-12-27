@@ -299,6 +299,7 @@
 <div id="board" class="screen panel" hidden>
   <div class="card" role="dialog" aria-labelledby="boardTitle">
     <h2 id="boardTitle">Bảng xếp hạng</h2>
+    <div class="tabs"><button id="rankHouse" type="button">Hành trình</button><button id="rankLog" type="button">Xếp Gỗ</button></div>
     <ol id="boardList" class="rows"></ol>
     <p id="netNote" class="note" aria-live="polite" hidden></p>
     <a id="seeAll" class="btn2" target="_blank" rel="noopener" hidden>Lấy điểm mới từ bảng chung</a><br>
@@ -309,7 +310,8 @@
 <div id="duoSetup" class="screen panel" hidden>
   <div class="card" role="dialog" aria-labelledby="duoTitle">
     <h2 id="duoTitle">Đấu hai người</h2>
-    <p class="note">Thay phiên thả trên cùng một tháp, ai làm đổ thì thua. Thả lệch là nóc hẹp lại, để dành cái khó cho người kia!</p>
+    <p id="duoRule" class="note"></p>
+    <div class="tabs"><button id="kindHouse" type="button">Xây nhà</button><button id="kindLog" type="button">Xếp Gỗ</button></div>
     <div class="tabs"><button id="tabTwo" type="button">Hai máy</button><button id="tabOne" type="button">Chung một máy</button></div>
     <div id="netBox" hidden>
       <div id="netForm">
@@ -857,9 +859,9 @@ function showResume() {
   if (d) { $('resumeText').textContent = `Chơi tiếp (tầng ${d.t.length})`; $('resumeInfo').textContent = `${d.score.toLocaleString('vi-VN')} điểm, còn ${d.lives} mạng`; }
 }
 
-/* Chế độ chơi: '' hành trình đầy đủ, 'trip' du hành ngắn, 'duo' đấu hai người, 'timber' xếp gỗ */
+/* Chế độ chơi: '' hành trình đầy đủ, 'trip' du hành ngắn, 'duo' đấu hai người, 'timber' xếp gỗ, 'duolog' đấu xếp gỗ */
 function setMode(mode) {
-  trip = mode === 'trip'; duo = mode === 'duo'; timber = mode === 'timber'; eraBase = 0; document.body.classList.toggle('timber', timber);
+  trip = mode === 'trip'; duo = mode === 'duo' || mode === 'duolog'; timber = mode === 'timber' || mode === 'duolog'; eraBase = 0; document.body.classList.toggle('timber', timber);
   if (!duo && net) leaveRoom();
   if (duo) { eraBase = Math.floor(Math.random() * 14); return; }
   if (!trip) return;
@@ -891,8 +893,8 @@ function begin() {
   if (document.activeElement) document.activeElement.blur();
   hud();
   banner = { name: resumed ? `Chơi tiếp, tầng ${floors}` : ERAS[eraBase][1], sub: MEMORIES[eraAt(floors)], note: TRAITS[eraGroup(eraAt(floors))], t: 0 };
-  if (duo) { banner.sub = `${turnName()} thả trước. Ai làm đổ thì thua!`; banner.note = `Mỗi lượt có ${net ? NET_TIME : DUO_TIME} giây`; }
-  if (timber) banner = { name: 'Xếp Gỗ', sub: 'Không cắt phần thừa, hãy giữ tháp thăng bằng', note: 'Tháp nghiêng bên nào, thả bù bên kia', t: 0 };
+  if (duo) { banner.sub = `${turnName()} thả trước. Ai làm ${timber ? 'tháp sập' : 'đổ'} thì thua!`; if (timber) banner.name = 'Đấu Xếp Gỗ'; banner.note = `Mỗi lượt có ${net ? NET_TIME : DUO_TIME} giây`; }
+  if (timber && !duo) banner = { name: 'Xếp Gỗ', sub: 'Không cắt phần thừa, hãy giữ tháp thăng bằng', note: 'Tháp nghiêng bên nào, thả bù bên kia', t: 0 };
   if (meta.gift && !resumed && !duo && !timber) { wide += meta.gift; toast('Quà nhiệm vụ:', `${meta.gift} tầng đầu dễ Perfect hơn`); meta.gift = 0; saveMeta(); }
 }
 
@@ -1227,16 +1229,18 @@ const HOME = ONLINE ? location.origin + location.pathname : 'https://claude.ai/a
 const keyOf = n => n.normalize('NFC').toLocaleLowerCase('vi');
 const nfmt = n => n.toLocaleString('vi-VN');
 const sane = raw => Array.isArray(raw) ? raw.filter(e => e && typeof e.n === 'string' && cleanName(e.n) && e.s > 0 && e.f > 0).map(e => ({ n: cleanName(e.n), s: Math.floor(e.s), f: Math.floor(e.f), via: !!e.via })) : [];
-let ranking = [], rivals = [], duel = null;
+let ranking = [], logRank = [], rivals = [], duel = null, boardKind = 'td';      // 'td' hành trình, 'xg' xếp gỗ
+const boardOf = m => m === 'xg' ? logRank : ranking, playing = () => timber ? 'xg' : 'td';
+try { logRank = sane(JSON.parse(store.get('boardLog') || '[]')); } catch { /* như trên */ }
 try { ranking = sane(JSON.parse(store.get('board') || '[]')); } catch { /* dữ liệu hỏng thì bắt đầu bảng mới */ }
-function addScore(n, sc, f, via) {
+function addScore(n, sc, f, via, m = 'td') {
   if (!n || !(sc > 0)) return;
-  const list = ranking, old = list.find(e => keyOf(e.n) === keyOf(n));
+  const list = boardOf(m), old = list.find(e => keyOf(e.n) === keyOf(n));
   if (old && ONLINE && old.via && !via) Object.assign(old, { n, s: sc, f, via });      // điểm từ link trùng tên không được tính là điểm của mình
   else if (old) { if (sc > old.s) Object.assign(old, { n, s: sc, via }); old.f = Math.max(old.f, f); }
   else list.push({ n, s: sc, f, via });
   list.sort((a, b) => b.s - a.s || b.f - a.f); list.length = Math.min(list.length, 30);
-  store.set('board', JSON.stringify(ranking));
+  store.set(m === 'xg' ? 'boardLog' : 'board', JSON.stringify(list));
 }
 const encodeName = n => [...new TextEncoder().encode(n)].map(b => b.toString(16).padStart(2, '0')).join('');
 function decodeName(h) {
@@ -1279,17 +1283,17 @@ function readShared() {
    Máy nhớ điểm đã gửi của từng tên, nên nút chỉ hiện khi có điểm cao hơn lần gửi trước. */
 let sent = {};
 try { const o = JSON.parse(store.get('sent') || '{}'); if (o && typeof o === 'object') sent = o; } catch { /* hỏng thì coi như chưa gửi */ }
-const sentKey = n => `td|${keyOf(n)}`;
-function markSent(n, sc) {
-  const k = sentKey(n); if (count(sent[k]) >= sc) return;
+const sentKey = (n, m = 'td') => `${m}|${keyOf(n)}`;
+function markSent(n, sc, m = 'td') {
+  const k = sentKey(n, m); if (count(sent[k]) >= sc) return;
   for (const q of Object.keys(sent)) if (q.startsWith('tn')) delete sent[q];
   sent[k] = sc; store.set('sent', JSON.stringify(sent));
 }
 /* ---------- Bảng chung tự động (chỉ khi ONLINE) ----------
-   Mỗi tên trên máy này có một mã ngẫu nhiên, gửi kèm điểm để người khác trùng tên không ghi đè được. */
+   Mỗi tên trên máy này có một mã ngẫu nhiên, gửi kèm điểm và dùng để vào lại phòng đấu. Bảng chung tính theo tên: trùng tên là một dòng, giữ điểm cao nhất. */
 let remote = null, syncedAt = 0, netState = '';            // netState: '' | 'busy' | 'ok' | 'fail'
 const tidy = b => ({ day: count(b && b.day), total: count(b && b.total), rank: count(b && b.rank), up: sane([b && b.up])[0] || null, top: sane((b && Array.isArray(b.top) ? b.top : []).map(q => q && ({ n: q.n, s: q.s, f: q.f, via: !q.me }))).slice(0, 20) });
-if (ONLINE) try { const d = JSON.parse(store.get('remote') || 'null'); if (d) remote = { td: tidy(d.td), who: String(d.who || '') }; } catch { /* chưa có thì đợi mạng */ }
+if (ONLINE) try { const d = JSON.parse(store.get('remote') || 'null'); if (d) remote = { td: tidy(d.td), xg: d.xg ? tidy(d.xg) : null, who: String(d.who || '') }; } catch { /* chưa có thì đợi mạng */ }
 let ids = {};
 try { const o = JSON.parse(store.get('ids') || '{}'); if (o && typeof o === 'object') ids = o; } catch { /* tạo mới khi cần */ }
 function idOf(n) {
@@ -1301,7 +1305,9 @@ async function call(body) {                                // text/plain để t
   try { const res = await fetch(SHEET_URL, { method: 'POST', body: JSON.stringify(body), credentials: 'omit', signal: stop.signal }); const d = await res.json(); if (!d || !d.td) throw new Error('bad'); return d; }
   finally { clearTimeout(t); }
 }
-const unsent = () => { const n = player || cleanName($('name').value), e = n && ranking.find(q => keyOf(q.n) === keyOf(n)); return e && !e.via && e.s > count(sent[sentKey(e.n)]) ? e : null; };
+const unsent = m => { const n = player || cleanName($('name').value), e = n && boardOf(m).find(q => keyOf(q.n) === keyOf(n)); return e && !e.via && e.s > count(sent[sentKey(e.n, m)]) ? e : null; };
+/* Bảng còn điểm chưa gửi. Điểm Xếp Gỗ chỉ gửi khi máy chủ đã có bảng này: mã Google Sheet cũ sẽ ghi nhầm sang bảng hành trình. */
+const waiting = () => unsent('td') ? 'td' : remote && remote.xg && unsent('xg') ? 'xg' : '';
 let syncing = false, again = false;
 /* Gửi điểm chưa gửi (nếu có) rồi nhận bảng mới. Mất mạng thì điểm vẫn nằm trên máy và được gửi ở lần sau. */
 async function sync() {
@@ -1310,36 +1316,31 @@ async function sync() {
   syncing = true; netState = 'busy'; refreshBoards();
   try {
     let more = true;
-    for (let i = 0; i < 3 && more; i++) {
-      const e = unsent(), who = e ? e.n : player || cleanName($('name').value);
-      const d = await call({ id: who ? idOf(who) : '', n: who, ...(e ? { s: e.s, f: e.f, m: 'td', d: 0 } : {}) });
+    for (let i = 0; i < 4 && more; i++) {
+      const m = waiting(), e = m && unsent(m), who = e ? e.n : player || cleanName($('name').value);
+      const d = await call({ id: who ? idOf(who) : '', n: who, ...(e ? { s: e.s, f: e.f, m, d: 0 } : {}) });
       if (e) {
-        if (!d.saved) { if (d.wait) throw new Error('wait'); markSent(e.n, e.s); }        // máy chủ từ chối hẳn thì không gửi lại mãi
-        else { const n = cleanName(String(d.name || '')); if (n && keyOf(n) !== keyOf(e.n)) takeName(e.n, n); markSent(n || e.n, e.s); }
+        if (!d.saved) { if (d.wait) throw new Error('wait'); markSent(e.n, e.s, m); }        // máy chủ từ chối hẳn thì không gửi lại mãi
+        else markSent(e.n, e.s, m);
       }
-      remote = { td: tidy(d.td), who: keyOf(cleanName(String(d.name || '')) || who || '-') }; store.set('remote', JSON.stringify({ ...remote, td: pack(remote.td) }));
+      remote = { td: tidy(d.td), xg: d.xg ? tidy(d.xg) : null, who: keyOf(who || '-') }; store.set('remote', JSON.stringify({ ...remote, td: pack(remote.td), xg: remote.xg && pack(remote.xg) }));
       // điểm cao nhất máy chủ đang giữ cho mã của mình, kể cả khi máy này đã mất dữ liệu
-      const q = sane([d.td.best])[0], n = cleanName(String(d.name || '')); if (q && n) { addScore(n, q.s, q.f, false); markSent(n, q.s); }
-      more = !!e && !!unsent();
+      for (const k of ['td', 'xg']) { const q = sane([d[k] && d[k].best])[0], mine = q && who && keyOf(q.n) === keyOf(who); if (mine) { addScore(who, q.s, q.f, false, k); markSent(who, q.s, k); } }
+      more = !!waiting();
     }
     netState = 'ok'; syncedAt = Date.now();
   } catch (err) { netState = err && err.message === 'wait' ? 'busy' : 'fail'; if (netState === 'busy') setTimeout(sync, 6000); }      // máy chủ đang bận thì tự thử lại
   syncing = false; refreshBoards(); if (state !== 'play') lineUp();
-  if (again) { again = false; if (unsent()) sync(); }
+  if (again) { again = false; if (waiting()) sync(); }
 }
 const pack = b => ({ ...b, top: b.top.map(({ n, s, f, via }) => ({ n, s, f, me: !via })) });
-function takeName(old, n) {                                // tên đã có người giữ: máy chủ cấp tên gần giống, đổi luôn trên máy
-  ids[keyOf(n)] = idOf(old); delete ids[keyOf(old)]; store.set('ids', JSON.stringify(ids));
-  const e = ranking.find(q => keyOf(q.n) === keyOf(old)); if (e) { ranking.splice(ranking.indexOf(e), 1); addScore(n, e.s, e.f, false); }
-  if (keyOf(player || cleanName($('name').value)) === keyOf(old)) { if (player) player = n; $('name').value = n; store.set('name', n); toast('Tên đã có người dùng.', `Bạn là "${n}" trên bảng xếp hạng.`); }
-}
-function refreshBoards() { if (state === 'over' && !trip && !duo && !timber) showRank(); if (!$('board').hidden) FILL.board(); }
+function refreshBoards() { if (state === 'over' && !trip && !duo) showRank(); if (!$('board').hidden) FILL.board(); }
 /* Danh sách để hiển thị: [tên, điểm, tầng, hạng thật, có phải mình]. Không có mạng thì dùng bảng trên máy. */
-function view() {
-  const who = player || cleanName($('name').value), me = keyOf(who), local = ranking, b = remote && remote.td;
+function view(m = playing()) {
+  const who = player || cleanName($('name').value), me = keyOf(who), local = boardOf(m), b = remote && remote[m];
   if (!ONLINE || !b) return local.map((e, i) => ({ ...e, rank: i + 1, me: keyOf(e.n) === me }));
-  const same = remote.who === me, own = local.find(e => keyOf(e.n) === me && !e.via), list = b.top.filter(e => !(same && !e.via)).map(e => ({ ...e, me: false }));
-  const old = same ? b.top.find(e => !e.via) : null, mine = own && (!old || own.s >= old.s) ? own : old;
+  const same = remote.who === me, own = local.find(e => keyOf(e.n) === me && !e.via), list = b.top.filter(e => keyOf(e.n) !== me).map(e => ({ ...e, me: false }));      // trùng tên thì chỉ một dòng, lấy điểm cao nhất
+  const old = b.top.find(e => keyOf(e.n) === me) || null, mine = own && (!old || own.s >= old.s) ? own : old;
   if (mine) list.push({ ...mine, me: true });
   list.sort((x, y) => y.s - x.s || y.f - x.f); list.forEach((e, i) => { e.rank = i + 1; });
   const i = list.findIndex(e => e.me);
@@ -1352,21 +1353,21 @@ function view() {
 function sheetLink(e) { return `${SHEET_URL}?m=td&d=0&n=${encodeURIComponent(e.n)}&s=${e.s}&f=${e.f}`; }
 function showSend(mine, fresh) {
   if (ONLINE) {
-    const late = mine && mine.s > count(sent[sentKey(mine.n)]), b = remote && remote.td, at = view().find(e => e.me);
-    $('send').hidden = true; $('sent').hidden = !mine || !netState; $('resend').hidden = !(late && netState === 'fail');
+    const m = playing(), late = mine && mine.s > count(sent[sentKey(mine.n, m)]), b = remote && remote[m], at = view().find(e => e.me);
+    $('send').hidden = true; $('sent').hidden = !mine || !netState || (m === 'xg' && netState === 'ok' && !b); $('resend').hidden = !(late && netState === 'fail');
     $('sentText').textContent = late ? (netState === 'fail' ? 'Chưa lưu được điểm. Game sẽ tự gửi lại khi có mạng.' : 'Đang lưu điểm lên bảng chung…') : at && b && b.total ? `Đã lưu. Bạn đứng hạng ${nfmt(at.rank)} trên ${nfmt(Math.max(b.total, at.rank))} người.` : 'Đã lưu điểm lên bảng chung.';
     return;
   }
-  const on = !!(SHEET_URL && mine), done = on && count(sent[sentKey(mine.n)]) >= mine.s;
+  const on = !!(SHEET_URL && mine && !timber), done = on && count(sent[sentKey(mine.n)]) >= mine.s;
   $('send').hidden = !on || done; $('sent').hidden = !done;
   if (!on) return;
   $('send').href = $('resend').href = sheetLink(mine);
   $('send').textContent = `Lưu ${nfmt(mine.s)} điểm lên bảng chung`;
   $('sentText').textContent = fresh ? 'Đã mở trang lưu điểm. Xem hạng xong, đóng trang đó để quay lại đây.' : `Bạn đã gửi điểm cao nhất (${nfmt(mine.s)}) lên bảng chung.`;
 }
-const myBest = () => ranking.find(e => keyOf(e.n) === keyOf(player));
+const myBest = () => boardOf(playing()).find(e => keyOf(e.n) === keyOf(player));
 function lineUp() {
-  const list = trip || duo || timber ? [] : view(); if (!trip && !duo && !timber && ONLINE && duel && !list.some(e => keyOf(e.n) === keyOf(duel.n))) list.push({ ...duel });
+  const list = trip || duo ? [] : view(); if (!trip && !duo && !timber && ONLINE && duel && !list.some(e => keyOf(e.n) === keyOf(duel.n))) list.push({ ...duel });
   rivals = list.filter(e => keyOf(e.n) !== keyOf(player)).map(e => ({ ...e, passed: resumed && score > e.s })).sort((a, b) => a.s - b.s);
 }
 /* Đang chơi: báo người kế tiếp cần đuổi, và ăn mừng khi vượt mặt */
@@ -1380,7 +1381,7 @@ function chase() {
   const next = rivals.find(e => !e.passed);
   $('eraChase').textContent = next ? `Đuổi ${next.n}: còn ${nfmt(next.s - score + 1)}` : rivals.length ? 'Đang dẫn đầu' : '';
 }
-const facing = () => duel && keyOf(duel.n) !== keyOf(player);
+const facing = () => duel && !timber && keyOf(duel.n) !== keyOf(player);
 function showRank() {
   const list = view(), i = list.findIndex(e => e.me), up = list[i - 1], out = [];
   if (resumed) out.push('Ván chơi tiếp chỉ tính kỷ lục của bạn, không lên bảng xếp hạng.');
@@ -1401,8 +1402,8 @@ function row(e, i, me) {
 }
 const FILL = {
   board() {
-    const list = $('boardList'), rows = view(); list.textContent = '';
-    $('seeAll').hidden = !SHEET_URL || ONLINE; $('netNote').hidden = !ONLINE; if (ONLINE) $('netNote').textContent = netState === 'busy' ? 'Đang lấy bảng mới nhất…' : netState === 'fail' ? 'Không kết nối được, đây là bảng lần trước.' : remote ? `${nfmt(remote.td.total)} người trên bảng.` : '';
+    const list = $('boardList'), m = boardKind, rows = view(m), far = remote && remote[m]; $('rankHouse').setAttribute('aria-pressed', m === 'td'); $('rankLog').setAttribute('aria-pressed', m === 'xg'); list.textContent = '';
+    $('seeAll').hidden = !SHEET_URL || ONLINE || m === 'xg'; $('netNote').hidden = !ONLINE; if (ONLINE) $('netNote').textContent = netState === 'busy' ? 'Đang lấy bảng mới nhất…' : netState === 'fail' ? 'Không kết nối được, đây là bảng lần trước.' : far ? `${nfmt(far.total)} người trên bảng.` : remote && m === 'xg' ? 'Bảng chung Xếp Gỗ chưa bật, đây là điểm trên máy này.' : ''; else if (m === 'xg') { $('netNote').hidden = false; $('netNote').textContent = 'Đây là điểm trên máy này. Bảng chung Xếp Gỗ có ở trang GitHub của game.'; }
     if (SHEET_URL) $('seeAll').href = SHEET_URL;
     if (!rows.length) list.append(el('p', 'note', 'Chưa có ai trên bảng. Chơi một ván để ghi tên đầu tiên.'));
     rows.forEach((e, i) => { if (i < (ONLINE ? 20 : 10) || e.me || (rows[i + 1] && rows[i + 1].me)) list.append(row(e, e.rank - 1, e.me)); });
@@ -1426,7 +1427,7 @@ const FILL = {
 };
 let backTo = null;
 FILL.poster = FILL.duoSetup = () => {};
-function openPanel(id) { backTo = document.activeElement; if (id === 'board' && Date.now() - syncedAt > 20000) sync(); FILL[id](); $(id).hidden = false; $(id).scrollTop = 0; $(id).querySelector('[data-close]').focus({ preventScroll: true }); }
+function openPanel(id) { backTo = document.activeElement; if (id === 'board') boardKind = state === 'start' ? 'td' : playing(); if (id === 'board' && Date.now() - syncedAt > 20000) sync(); FILL[id](); $(id).hidden = false; $(id).scrollTop = 0; $(id).querySelector('[data-close]').focus({ preventScroll: true }); }
 function closePanels() { if (net && !duo) leaveRoom(); document.querySelectorAll('.panel').forEach(p => { p.hidden = true; }); if (backTo) backTo.focus({ preventScroll: true }); backTo = null; }
 const panelOpen = () => !!document.querySelector('.panel:not([hidden])');
 async function dare() {
@@ -1485,7 +1486,7 @@ function hud() {
   $('era').hidden = state === 'start' || state === 'over' || state === 'summit';
   $('eraName').textContent = ERAS[era][1];
   $('eraNext').textContent = next ? `Đổi sau ${eraStart(era + 1) - floors} tầng` : won ? 'Đã về đích' : trip ? `Về đích sau ${TRIP_LEN - floors} tầng` : floors < SUMMIT ? `Tới đỉnh: còn ${SUMMIT - floors} tầng` : 'Vô tận';
-  if (duo) $('eraChase').textContent = net ? netLine() : `Lượt: ${turnName()}`; else if (timber) $('eraChase').textContent = logBest.f ? `Kỷ lục gỗ: tầng ${logBest.f}` : ''; else chase();
+  if (duo) $('eraChase').textContent = net ? netLine() : `Lượt: ${turnName()}`; else { chase(); if (timber && !rivals.length && logBest.f) $('eraChase').textContent = `Kỷ lục gỗ: tầng ${logBest.f}`; }
   $('hearts').setAttribute('aria-label', `Còn ${lives} mạng`);
 }
 
@@ -3173,6 +3174,7 @@ const LOG_LIMIT = [44, 17];                                // độ lệch trọ
 const LOG_WARN = .62, LOG_LEAN = 30, LOG_DROP = 7;         // ngưỡng báo nguy, nóc nghiêng tối đa, số tầng đổ tối đa
 let tilt = 0, tiltNow = 0, teeter = 0, groanIn = 0, logTop = 0, logLast = [];
 const logBest = (() => { try { const d = JSON.parse(store.get('timber') || '{}') || {}; return { s: count(d.s), f: count(d.f) }; } catch { return { s: 0, f: 0 }; } })();
+if (!logRank.length && logBest.s && cleanName(store.get('name') || '')) addScore(cleanName(store.get('name')), logBest.s, Math.max(1, logBest.f), false, 'xg');      // kỷ lục có từ trước khi có bảng
 const logMass = t => t.wd / 100 * LOGS[t.log].d;
 const logLimit = () => lerp(LOG_LIMIT[0], LOG_LIMIT[1], ramp(floors, 5, 45)) * (1 + .25 * relief);     // trọng tâm lệch quá mức này thì sập; càng cao càng khắt khe
 function resetLogs() { tilt = tiltNow = lean = teeter = groanIn = logTop = 0; logLast = []; }
@@ -3182,21 +3184,31 @@ function balance(n = floors) {
   for (let i = n - 1; i >= 0 && k > .02; i--, k *= LOG_FADE) { const v = logMass(tower[i]) * k; m += v; q += v * (tower[i].x - tower[0].x); }
   return q / m / logLimit();
 }
+/* Đấu hai máy: hai bên phải ra cùng một khối, nên "gieo" từ mã phòng, ván và tầng thay vì ngẫu nhiên */
+function logDice() {
+  if (!net) return Math.random();
+  let h = 2166136261; for (const c of `${net.code}|${net.st ? net.st.round : 1}|${floors}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ h >>> 15, 2246822519); h = Math.imul(h ^ h >>> 13, 3266489917); return ((h ^ h >>> 16) >>> 0) / 4294967296;
+}
+/* Máy của người vừa thả báo độ lệch và thắng thua, máy kia dựng lại từ đúng con số đó */
+function sendLog(i, d, lose) { if (!net || block && block.goal !== undefined) return; netSend('move', { i, d, lose: lose ? 1 : 0, round: net.st.round }); net.st.moves[i] = d; }
 function spawnLog() {
   const p = hook(), slim = logLast.length && LOGS[logLast[logLast.length - 1]].w < 120; let id = 'mid';
   if (floors) {                                            // khối hẹp không ra liền nhau; đang nghiêng thì dễ gặp khối đối trọng hơn
     const list = Object.keys(LOGS).filter(k => !(slim && LOGS[k].w < 120)).map(k => [k, LOGS[k].p * (k === 'heavy' && Math.abs(tilt) > .35 ? 2.2 : 1)]);
-    let r = Math.random() * list.reduce((a, q) => a + q[1], 0); for (const [k, v] of list) { id = k; if ((r -= v) <= 0) break; }
+    let r = logDice() * list.reduce((a, q) => a + q[1], 0); for (const [k, v] of list) { id = k; if ((r -= v) <= 0) break; }
   }
   logLast = [...logLast.slice(-3), id];
   block = { mode: 'hang', log: id, x: p.x, y: p.y, vx: 0, vy: 0, rot: p.tilt, av: 0, seed: seed++, fl: floors, era: kindOf(eraAt(floors)), age: 0, wd: LOGS[id].w, a: -BW / 2, b: BW / 2, special: '' };
 }
 function landLog(x) {
   aimOn = false;
-  const sy = topY(), tx = topX(), first = !floors, under = tower[floors - 1], w = block.wd, off = first ? 0 : x - tx, d = Math.abs(off), dir = Math.sign(off) || 1, lw = first ? 999 : under.wd, low = block.log === 'heavy' ? 1.5 : block.log === 'cube' ? .85 : 1;
+  const sy = topY(), tx = topX(), first = !floors, under = tower[floors - 1], w = block.wd, off = first ? 0 : block.goal !== undefined ? block.goal : net ? Math.round((x - tx) * 100) / 100 : x - tx, mine = block.goal === undefined, d = Math.abs(off), dir = Math.sign(off) || 1, lw = first ? 999 : under.wd, low = block.log === 'heavy' ? 1.5 : block.log === 'cube' ? .85 : 1;
   const hold = Math.min(w, lw / 2 + w / 2 - d);            // bề rộng phần chạm nhau
-  if (!first && hold <= 0) { block.dir = dir; block.vx += dir * 50; block.av = dir * 1.6; lost.push(block); block = null; loseLife(x, sy); return; }
+  if (net && first) x = 0;
+  if (!first && hold <= 0) { sendLog(floors, off, true); block.dir = dir; block.vx += dir * 50; block.av = dir * 1.6; lost.push(block); block = null; loseLife(x, sy); return; }
   if (!first && (d > lw / 2 - 3 || hold < Math.min(w, lw) * LOG_TOUCH)) {      // trọng tâm khối nằm ngoài mép đỡ, hoặc chạm quá ít: lật
+    sendLog(floors, off, true);
     Object.assign(block, { mode: 'topple', dir, arm: Math.max(3, d - lw / 2), ang: 0, w: .7, slide: 0, sv: 0, rot: 0, x, y: sy - BH / 2 });
     breakCombo(); hud(); sfx.groan(.6); dust(tx + dir * lw / 2, sy, 6); return;
   }
@@ -3207,30 +3219,32 @@ function landLog(x) {
   tower.push(nf); block = null; floors++; spawnIn = .3; floats = []; if (!first && wide > 0) wide--;
   relief = Math.max(0, relief - 1 / EASE_FLOORS); tilt = balance(); wobble = Math.min(16, Math.abs(tilt) * 15);
   const cx = nx + sway(floors), cy = sy - BH / 2, saved = was > .3 && Math.abs(tilt) < Math.max(.14, was * .4), fell = Math.abs(tilt) >= 1;
+  if (mine) sendLog(floors - 1, off, fell);
   sfx.knock(low); shake = Math.max(shake, nf.log === 'heavy' ? .4 : .15); buzz(nf.log === 'heavy' ? 22 : 10); dust(cx - w / 2, sy, 5); dust(cx + w / 2, sy, 5);
   if (perfect) {
     combo++; const pts = 25 * combo; score += pts; flash = 1; sfx.bell(combo); rings.push({ x: cx, y: sy, t: 0, w });
-    if (combo % AIM_EVERY === 0 && aims < AIMS_MAX) aims++;
+    if (duo) pair.perfect[pair.turn]++; else if (combo % AIM_EVERY === 0 && aims < AIMS_MAX) aims++;
     floats.push({ x: cx, y: cy - 58, t: 0, big: true, text: combo > 1 ? `ĐÚNG TÂM ×${combo}` : 'ĐÚNG TÂM', sub: `+${nfmt(pts)}` }); sparkle(cx, sy, 18 + Math.min(combo, 8) * 3, w / 2);
-    progress('perfect', 1, 0); progress('combo', 0, combo);
+    if (!duo) { progress('perfect', 1, 0); progress('combo', 0, combo); }
   } else { if (!saved) breakCombo(); score += 10; floats.push({ x: cx, y: cy - 50, t: 0, text: '+10' }); }
   if (saved && !fell) {                                    // vừa kéo được trọng tâm về gần giữa
     const pts = 40 + Math.round(was * 60); score += pts; sfx.clack(); buzz([15, 30, 15]);
     floats.push({ x: cx, y: cy - (perfect ? 128 : 92), t: -.15, big: true, text: 'Cân Bằng!', sub: `+${pts}` });
   }
   if (floors > logTop) {                                   // tầng cao mới: các phần thưởng không lặp lại sau khi sập
-    logTop = floors; progress('floor', 1, floors);
-    if (floors % HEART_EVERY === 0 && lives < LIVES) { lives++; toast('Tặng 1 tim', `vì đã lên tầng ${floors}`); }
+    logTop = floors; if (!duo) progress('floor', 1, floors);
+    if (!duo && floors % HEART_EVERY === 0 && lives < LIVES) { lives++; toast('Tặng 1 tim', `vì đã lên tầng ${floors}`); }
     const era = eraAt(floors);
     if (era !== eraAt(floors - 1) && !fell) { celebrate(ERAS[era][1]); banner.sub = MEMORIES[era]; banner.note = floors <= STAGE * STAGES ? 'Cáp dài hơn, tháp cũng khó giữ hơn!' : ''; eraT = 0; sfx.era(); }
   }
+  if (duo && !fell) pair.turn = 1 - pair.turn;             // người làm sập vẫn là người vừa thả
   passMarks(); saveMeta(); hud();
   if (fell) { teeter = .7; spawnIn = 9; breakCombo(); sfx.groan(1); }      // chao một nhịp rồi mới đổ
 }
 /* Sập: cả cụm phía trên đổ nhào về bên nghiêng, phần còn đứng vững thì giữ lại */
 function collapse() {
-  const dir = Math.sign(tilt) || 1; let n = 0;
-  while (floors - n > 1 && (n < 3 || lives <= 1 || Math.abs(balance(floors - n)) > .4) && n < (lives <= 1 ? 14 : LOG_DROP)) n++;
+  const dir = Math.sign(tilt) || 1, last = duo || lives <= 1; let n = 0;
+  while (floors - n > 1 && (n < 3 || last || Math.abs(balance(floors - n)) > .4) && n < (last ? 14 : LOG_DROP)) n++;
   const from = floors - n;
   for (let i = from; i < floors; i++) { const t = tower[i], k = i - from + 1; lost.push({ mode: 'fall', log: t.log, seed: t.seed, fl: t.fl, era: t.era, wd: t.wd, a: t.a, b: t.b, dir, x: t.x + sway(i + .5) + dir * k * 5, y: -(i + .5) * BH - 1, vx: dir * (70 + k * 48), vy: -40 - k * 14, rot: dir * .04 * k, av: dir * (.7 + k * .22) }); }
   const x = topX(), y = topY(); tower.length = from; floors = from;
@@ -3246,8 +3260,8 @@ function stepLogs(dt) {
 }
 function logsOver() {
   const f = Math.max(floors, logTop), record = score > logBest.s || f > logBest.f; logBest.s = Math.max(logBest.s, score); logBest.f = Math.max(logBest.f, f); store.set('timber', JSON.stringify(logBest));
-  progress('game', 1, 0); saveMeta(); $('rank').hidden = true; $('mini').textContent = ''; showSend(null, false); floors = f;
-  showOver(`${player} hết mạng rồi!`, record && 'Kỷ lục Xếp Gỗ mới', `Kỷ lục Xếp Gỗ: ${nfmt(logBest.s)} điểm, tầng ${logBest.f}`); floors = tower.length; sfx.over();
+  addScore(player, score, Math.max(1, f), false, 'xg'); progress('game', 1, 0); saveMeta(); showRank();
+  floors = f; showOver(`${player} hết mạng rồi!`, record && 'Kỷ lục Xếp Gỗ mới', `Kỷ lục Xếp Gỗ: ${nfmt(logBest.s)} điểm, tầng ${logBest.f}`); floors = tower.length; sync(); sfx.over();
 }
 /* --- Hình khối gỗ, mỗi thời đại một kiểu, dựng sẵn thành ảnh ---
    c: [thân, vân sẫm, mép sáng, nét đậm]; m: màu đai và đinh; g: cách ghép thân gỗ; w: kiểu quả cân của khối nặng
@@ -3342,7 +3356,7 @@ function drawGauge() {
   const m = x + k * w / 2; poly(col, m - 7, y - 10, m + 7, y - 10, m, y + 1); rr(col, m - 2.5, y - 2, 5, 13, 2.5);
   g.textAlign = 'center'; g.font = `800 12px ${getFont}`; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(16,24,48,.85)';
   const text = teeter ? 'Sắp đổ!' : A <= .3 ? 'Thăng bằng' : k > 0 ? '◀ Thả bù bên trái' : 'Thả bù bên phải ▶'; g.strokeText(text, x, y - 21); g.fillStyle = hot ? '#ffb0a6' : '#ffffff'; g.fillText(text, x, y - 21);
-  if (block && block.mode === 'hang' && block.log && block.age > .25 && (block.log === 'heavy' || floors < 6)) { const t = LOGS[block.log].n; g.font = `800 14px ${getFont}`; const X = VW / 2 - cam.x + block.x, Y = groundSY + cam.y + block.y + BH / 2 + 20; g.strokeText(t, X, Y); g.fillStyle = block.log === 'heavy' ? '#ffd34d' : '#fff'; g.fillText(t, X, Y); }
+  if (block && block.mode === 'hang' && block.log && block.age > .25 && (block.log === 'heavy' || floors < 6)) { const t = LOGS[block.log].n; g.font = `800 14px ${getFont}`; const X = VW / 2 - cam.x + block.x, Y = groundSY + cam.y + block.y + BH / 2 + (duo ? 50 : 20); g.strokeText(t, X, Y); g.fillStyle = block.log === 'heavy' ? '#ffd34d' : '#fff'; g.fillText(t, X, Y); }
 }
 
 function drawBlock(b, night) {
@@ -3616,7 +3630,7 @@ function stepTrial(dt) {
   if (id === 'timer' && trial.t > TRIAL_TIME) drop();
 }
 const swingRate = () => {
-  if (duo) return 1 + Math.min(.55, floors * .011);        // hai người: nhanh dần để ván có hồi kết
+  if (duo && !timber) return 1 + Math.min(.55, floors * .011);        // hai người: nhanh dần để ván có hồi kết
   if (timber) return 1.1 + Math.min(.8, floors * .016);    // xếp gỗ: cẩu vung nhanh dần
   if (!trial) return 1; const t = trial.t;
   return trial.id === 'fast' ? 1.5 : trial.id === 'freeze' ? (mod(t, 1.6) < 1 ? 1.35 : 0) : trial.id === 'flip' ? (hash(Math.floor(t / .85) + floors) < .42 ? -1 : 1) : 1;
@@ -3688,7 +3702,15 @@ function drawVeil() {
    ===================================================================== */
 const DUO_TIME = 9, DUO_COL = ['#ff9f3a', '#5fb8ff'];
 const turnName = () => pair.n[pair.turn];
+/* Kiểu tháp của ván đấu. Phòng Xếp Gỗ luôn có mã bắt đầu bằng G, phòng xây nhà thì không, nên người vào phòng tự biết kiểu mà máy chủ không cần đổi. */
+let duoLog = false;
+const logRoom = code => code[0] === 'G';
+function duoKind(log) {
+  duoLog = log; $('kindHouse').setAttribute('aria-pressed', !log); $('kindLog').setAttribute('aria-pressed', log);
+  $('duoRule').textContent = log ? 'Thay phiên thả khối gỗ lên cùng một tháp, ai làm tháp sập thì thua. Cứ để tháp nghiêng cho người kia gỡ!' : 'Thay phiên thả trên cùng một tháp, ai làm đổ thì thua. Thả lệch là nóc hẹp lại, để dành cái khó cho người kia!';
+}
 function openDuo() {
+  duoKind(duoLog);
   $('duoTitle').textContent = 'Đấu hai người'; $('duoMe').value = cleanName($('name').value) || ''; duoTab(ONLINE); if (!$('duoCode').value) $('duoCode').value = /^[A-Z0-9]{5}$/.test(store.get('room') || '') ? store.get('room') : '';
   $('duoA').value = cleanName($('name').value) || ''; $('duoB').value = cleanName(store.get('name2') || ''); $('duoErr').textContent = ''; openPanel('duoSetup');
 }
@@ -3696,14 +3718,15 @@ function startDuo() {
   const a = cleanName($('duoA').value), b = cleanName($('duoB').value);
   if (!a || !b) { $('duoErr').textContent = 'Hai bạn nhập đủ tên nhé'; (a ? $('duoB') : $('duoA')).focus(); return; }
   if (keyOf(a) === keyOf(b)) { $('duoErr').textContent = 'Hai tên phải khác nhau'; $('duoB').focus(); return; }
-  store.set('name2', b); backTo = null; closePanels(); sfx.unlock(); leaveRoom(); pair = { n: [a, b], wins: [0, 0], perfect: [0, 0], turn: 0, first: 0 }; setMode('duo'); reset(); state = 'start'; begin();
+  store.set('name2', b); backTo = null; closePanels(); sfx.unlock(); leaveRoom(); pair = { n: [a, b], wins: [0, 0], perfect: [0, 0], turn: 0, first: 0 }; setMode(duoLog ? 'duolog' : 'duo'); reset(); state = 'start'; begin();
 }
 function newRound() { pair.turn = pair.first; pair.perfect = [0, 0]; }
 function duoOver() {
   const lose = pair.turn, win = 1 - lose, p = pair.perfect; pair.wins[win]++; pair.first = lose;
-  $('rank').textContent = `${pair.n[lose]} làm đổ ở tầng ${floors + 1}. Perfect: ${pair.n[0]} ${p[0]}, ${pair.n[1]} ${p[1]}.`; $('rank').hidden = false; $('mini').textContent = ''; showSend(null, false);
+  $('rank').textContent = `${pair.n[lose]} làm ${timber ? 'sập' : 'đổ'} ở tầng ${timber ? Math.max(logTop, floors + 1) : floors + 1}. ${timber ? 'Đúng tâm' : 'Perfect'}: ${pair.n[0]} ${p[0]}, ${pair.n[1]} ${p[1]}.`; $('rank').hidden = false; $('mini').textContent = ''; showSend(null, false);
+  if (timber) floors = Math.max(floors, logTop);      // sau khi sập: báo độ cao đã đạt, cuối hàm trả lại số tầng còn đứng
   showOver(`${pair.n[win]} thắng!`, '', ''); $('quip').textContent = floors < 6 ? 'Nhanh gọn vậy trời, đấu lại đi!' : ['Thua keo này ta bày keo khác!', 'Tại gió thôi, đấu lại là biết liền.', 'Người thua bao trà đá nha!', 'Tay run hay tim run vậy ta?'][Math.floor(Math.random() * 4)];
-  $('oScore').textContent = `${pair.wins[0]} - ${pair.wins[1]}`; $('oUnit').textContent = ''; $('oLine').textContent = `${pair.n[0]} và ${pair.n[1]}, tháp cao ${floors} tầng`; $('oLine').hidden = false; sfx.yay(); sfx.bell(5); if (net) netOverNote();
+  $('oScore').textContent = `${pair.wins[0]} - ${pair.wins[1]}`; $('oUnit').textContent = ''; $('oLine').textContent = `${pair.n[0]} và ${pair.n[1]}, tháp cao ${floors} tầng`; $('oLine').hidden = false; floors = tower.length; sfx.yay(); sfx.bell(5); if (net) netOverNote();
 }
 function drawTurn() {                                      // tên và màu của người đang tới lượt, ngay trên khối
   if (!duo || !block || block.mode !== 'hang') return; const b = block, col = DUO_COL[pair.turn], left = myTurn() ? (net ? NET_TIME : DUO_TIME) - b.age : 99, who = net && myTurn() ? 'Lượt bạn' : turnName(), w = b.wd / 2;
@@ -3724,17 +3747,20 @@ async function ask(body) {
 }
 const roomErr = d => !d || !('room' in d) ? 'Máy chủ chưa có chế độ hai máy, chủ game cần cập nhật mã Google Sheet.' : { full: 'Phòng này đã đủ hai người.', gone: 'Không tìm thấy phòng, có thể đã hết hạn.', busy: 'Máy chủ đang bận, bạn thử lại nhé.', same: 'Tên này trùng với bạn cùng phòng, đổi tên khác nhé.' }[d.err] || '';
 const netSay = t => { $('duoErr').textContent = t; };
-const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+const newCode = () => (duoLog ? 'G' : 'ABCDEFHJKMNPQRSTUVWXYZ23456789'[crypto.getRandomValues(new Uint8Array(1))[0] % 30]) + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
 async function enterRoom(code) {                           // code rỗng: tạo phòng mới
   const name = cleanName($('duoMe').value); if (!name) { netSay('Bạn nhập tên trước nhé'); $('duoMe').focus(); return; }
   if (code !== '' && !/^[A-Z0-9]{5}$/.test(code)) { netSay('Mã phòng gồm 5 chữ và số'); $('duoCode').focus(); return; }
+  if (code) duoKind(logRoom(code));
   $('name').value = name; store.set('name', name); sfx.unlock(); netSay(code ? 'Đang vào phòng…' : 'Đang tạo phòng…');
   for (const b of ['netMake', 'netJoin']) $(b).disabled = true;
   try {
     let err = 'gone', live = null;
     if (LIVE_URL) try { for (let i = 0; i < 3; i++) { live = await goLive({ code: code || newCode(), name, make: !code }); if (live !== 'taken') break; } } catch { live = null; }      // máy chủ nhanh không vào được thì dùng đường Google
     if (live && live !== 'gone') err = live === 'ok' ? '' : roomErr({ room: '', err: live });
-    else { const d = await ask({ room: code || 'new', act: 'join', n: name, id: idOf(name) }); err = roomErr(d); if (!err) { leaveRoom(); net = { code: d.room, me: d.me, st: null, out: null, bad: 0, name }; netState2(d); talk(net); } }
+    else {
+      let d; for (let i = 0; i < 4; i++) { d = await ask({ room: code || 'new', act: 'join', n: name, id: idOf(name), g: duoLog ? 1 : 0 }); if (code || roomErr(d) || logRoom(d.room) === duoLog) break; d = null; if (duoLog) break; }
+      err = d ? roomErr(d) : duoLog ? 'Đường nhanh đang bận nên chưa tạo được phòng Xếp Gỗ, bạn thử lại sau ít phút nhé.' : roomErr({ room: '', err: 'busy' }); if (!err) { leaveRoom(); net = { code: d.room, me: d.me, st: null, out: null, bad: 0, name }; netState2(d); talk(net); } }
     if (!err) store.set('room', net.code); netSay(err);
   } catch { netSay('Chưa kết nối được, bạn kiểm tra mạng rồi thử lại.'); }
   for (const b of ['netMake', 'netJoin']) $(b).disabled = false;
@@ -3799,20 +3825,20 @@ function netSend(act, data = {}) { if (!net) return; net.out = { act, data }; if
 function netGone() { toast('Phòng đã hết hạn.', 'Tạo phòng mới để đấu tiếp nhé.'); if (duo) goHome(); else { leaveRoom(); netSay('Phòng đã hết hạn.'); } }
 function netState2(d) {                                    // nhận trạng thái phòng từ máy chủ
   const before = net.st; net.st = d; net.code = d.room; net.me = d.me;
-  if (d.n.length < 2) { $('netForm').hidden = true; $('netWait').hidden = false; $('netCode').textContent = d.room; $('netStatus').textContent = 'Đang chờ bạn của bạn vào phòng…'; netInfo(); return; }
+  if (d.n.length < 2) { $('netForm').hidden = true; $('netWait').hidden = false; $('netCode').textContent = d.room; $('netStatus').textContent = `Phòng ${logRoom(d.room) ? 'Xếp Gỗ' : 'xây nhà'}, đang chờ bạn của bạn vào…`; netInfo(); return; }
   if (!duo || !before || d.round !== before.round) netRound(d);
   hud(); if (state === 'over') netOverNote();
 }
 function netRound(d) {
   const keep = net; duo = true; backTo = null; closePanels(); $('netWait').hidden = true; $('netForm').hidden = false; paused = false;
-  pair = { n: d.n, wins: [...d.wins], perfect: [0, 0], turn: d.first, first: d.first }; setMode('duo'); net = keep; net.fall = null; eraBase = d.base; reset(); state = 'start'; player = net.name; begin();
+  pair = { n: d.n, wins: [...d.wins], perfect: [0, 0], turn: d.first, first: d.first }; setMode(logRoom(d.room) ? 'duolog' : 'duo'); net = keep; net.fall = null; eraBase = d.base; reset(); state = 'start'; player = net.name; begin();
   if (d.moves.length > 1 || d.over) replayAll(d.moves.slice(0, d.over ? -1 : undefined));                                                  // vào lại giữa ván: dựng tháp ngay tới hiện tại
 }
 function replayAll(moves) {
   sfx.hush(true);
   for (const m of moves) { if (!block) spawn(); block.mode = 'fall'; block.goal = m; block.y = topY() - BH / 2; land(topX()); if (state !== 'play') break; }
   sfx.hush(false); floats = []; parts = []; rings = []; lost = []; banner = null; for (const t of tower) { t.joy = JOY; t.land = 9; t.grow = 1; }
-  cam.x = craneX = floors ? tower[floors - 1].x : 0; cam.y = Math.max(0, floors * BH - (groundSY - VH * .7)); scene = eraAt(floors); nEff = floors; hud();
+  cam.x = craneX = floors ? tower[floors - 1].x : 0; cam.y = Math.max(0, floors * BH - (groundSY - VH * .7)); scene = eraAt(floors); nEff = floors; tiltNow = tilt; hud();
 }
 /* Máy đang xem: đợi cẩu vung tới gần chỗ bạn đã thả rồi cho khối rơi đúng độ lệch ấy */
 function netWatch(b) {
@@ -3846,7 +3872,7 @@ function duoTab(two) {
   $('tabTwo').setAttribute('aria-pressed', two); $('tabOne').setAttribute('aria-pressed', !two); $('duoForm').hidden = two; $('netBox').hidden = !two || !ONLINE; $('netOnly').hidden = !two || ONLINE; netSay('');
 }
 function readRoom() {                                      // mở từ link mời #pk-MÃ
-  const m = /^#pk-([A-Za-z0-9]{5})$/.exec(location.hash); if (!m) return; openDuo(); duoTab(true); $('duoCode').value = m[1].toUpperCase(); $('duoTitle').textContent = 'Bạn được mời đấu!';
+  const m = /^#pk-([A-Za-z0-9]{5})$/.exec(location.hash); if (!m) return; openDuo(); duoTab(true); $('duoCode').value = m[1].toUpperCase(); duoKind(logRoom(m[1].toUpperCase())); $('duoTitle').textContent = 'Bạn được mời đấu!';
   if (ONLINE) netSay(cleanName($('duoMe').value) ? 'Bấm "Vào phòng" để bắt đầu.' : 'Nhập tên rồi bấm "Vào phòng".');
 }
 
@@ -3919,6 +3945,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { fSum = fN = 0; sfx.sleep(document.hidden); if (document.hidden) pause(); });   // chuyển ứng dụng thì ngừng âm thanh
 $('form').addEventListener('submit', e => { e.preventDefault(); sfx.unlock(); join(e.submitter && e.submitter.id === 'resume' ? 'resume' : ''); });
 $('trip').addEventListener('click', () => { sfx.unlock(); join('trip'); });
+for (const [id, m] of [['rankHouse', 'td'], ['rankLog', 'xg']]) $(id).addEventListener('click', () => { boardKind = m; FILL.board(); });
 $('timber').addEventListener('click', () => { sfx.unlock(); join('timber'); });
 $('name').addEventListener('input', () => { $('nameErr').textContent = ''; });
 function goHome() {
@@ -3933,6 +3960,8 @@ $('pauseMute').addEventListener('click', () => toggleMute());
 $('again').addEventListener('click', begin);
 $('climb').addEventListener('click', climbOn);
 $('duo').addEventListener('click', openDuo);
+$('kindHouse').addEventListener('click', () => { if (net && !duo) leaveRoom(); duoKind(false); }); $('kindLog').addEventListener('click', () => { if (net && !duo) leaveRoom(); duoKind(true); });
+$('duoCode').addEventListener('input', () => { const c = $('duoCode').value.trim().toUpperCase(); if (c.length === 5) duoKind(logRoom(c)); });
 $('tabTwo').addEventListener('click', () => duoTab(true)); $('tabOne').addEventListener('click', () => { if (net && !duo) leaveRoom(); duoTab(false); });
 $('netMake').addEventListener('click', () => enterRoom(''));
 $('netJoin').addEventListener('click', () => enterRoom($('duoCode').value.trim().toUpperCase()));
